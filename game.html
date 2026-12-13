@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#070a24">
-<meta name="description" content="PintuVerse: 18 games, daily challenge, coins, leaderboard.">
+<meta name="description" content="PintuVerse: 21 browser games, daily challenge, coins, leaderboard.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PintuVerse – Game Hub by Pintu Kumar</title>
 <style>
@@ -310,28 +310,28 @@ html,body{min-height:100%;background:#070a24}:fullscreen,:-webkit-full-screen{ba
 const {useState,useEffect,useRef}=React;
 const html=htm.bind(React.createElement);
 
-const GAMES=[
- {id:'ludo',name:'Ludo Star',ic:'🎲',top:1,d:'Classic dice game: 2-3 players or vs computer'},
- {id:'snake',name:'Snake Rush',ic:'🐍',d:'Eat, grow longer, avoid the walls'},
- {id:'moto',name:'Moto Rider Pro',ic:'',top:1,d:'Highway bike racing: hold to speed up, tilt to steer, dodge traffic'},
- {id:'memory',name:'Cricket Stars Memory',ic:'',d:'PRO night match: flip cards and pair the cricket stars'},
- {id:'math',name:'Math Blitz',ic:'➕',d:'Solve as many sums as you can in 45 seconds'},
- {id:'mole',name:'Whack-a-Mole',ic:'🔨',d:'Catch the moles in 30 seconds'},
- {id:'ttt',name:'Tic-Tac-Toe',ic:'❌',d:'5 rounds against the CPU, win to score'},
- {id:'guess',name:'Number Detective',ic:'🔍',d:'Find the hidden number in few attempts'},
- {id:'car',name:'Turbo Racer',ic:'🏎️',d:'Race through traffic and dodge the cars'},
- {id:'bike',name:'Stunt Bike',ic:'🏍️',d:'Jump your bike over the obstacles'},
- {id:'flappy',name:'Sky Flap',ic:'🐤',d:'Fly the bird through the pipes'},
- {id:'simon',name:'Color Sequence',ic:'🎵',d:'Remember the color pattern and repeat it'},
- {id:'stroop',name:'Color Trick',ic:'🎨',d:'Does the word match its color?'},
- {id:'breakout',name:'Brick Breaker',ic:'🧱',d:'Smash every brick with the ball'},
- {id:'aim',name:'Aim Trainer',ic:'🎯',d:'Click the targets fast and show your reflexes'},
- {id:'g2048',name:'2048 Merge',ic:'🔢',d:'Slide and merge tiles to build the biggest number'},
- {id:'wordle',name:'Word Guess',ic:'🔤',d:'Guess the hidden 5-letter word'},
- {id:'mines',name:'Minesweeper',ic:'💣',d:'Clear the field without hitting a mine'},
- {id:'tetris',name:'Block Stack',ic:'🧩',d:'Stack falling blocks and clear the lines'},
- {id:'c4',name:'Connect Four',ic:'🔴',d:'Line up four discs before the CPU does'},
- {id:'fruit',name:'Fruit Slash',ic:'🍉',d:'Swipe to slice fruits, avoid the bombs'}];
+ const GAMES=[
+ {id:'ludo',name:'Ludo Star',ic:'🎲',top:1,cat:'Board',d:'Classic dice game: 2-3 players or vs computer'},
+ {id:'snake',name:'Snake Rush',ic:'🐍',cat:'Arcade',d:'Eat, grow longer, avoid the walls'},
+ {id:'moto',name:'Moto Rider Pro',ic:'',top:1,cat:'Racing',d:'Highway bike racing: hold to speed up, tilt to steer, dodge traffic'},
+ {id:'memory',name:'Cricket Stars Memory',ic:'',cat:'Puzzle',d:'PRO night match: flip cards and pair the cricket stars'},
+ {id:'math',name:'Math Blitz',ic:'➕',cat:'Brain',d:'Solve as many sums as you can in 45 seconds'},
+ {id:'mole',name:'Whack-a-Mole',ic:'🔨',cat:'Arcade',d:'Catch the moles in 30 seconds'},
+ {id:'ttt',name:'Tic-Tac-Toe',ic:'❌',cat:'Board',d:'5 rounds against the CPU, win to score'},
+ {id:'guess',name:'Number Detective',ic:'🔍',cat:'Brain',d:'Find the hidden number in few attempts'},
+ {id:'car',name:'Turbo Racer',ic:'🏎️',cat:'Racing',d:'Race through traffic and dodge the cars'},
+ {id:'bike',name:'Stunt Bike',ic:'🏍️',cat:'Racing',d:'Jump your bike over the obstacles'},
+ {id:'flappy',name:'Sky Flap',ic:'🐤',cat:'Arcade',d:'Fly the bird through the pipes'},
+ {id:'simon',name:'Color Sequence',ic:'🎵',cat:'Brain',d:'Remember the color pattern and repeat it'},
+ {id:'stroop',name:'Color Trick',ic:'🎨',cat:'Brain',d:'Does the word match its color?'},
+ {id:'breakout',name:'Brick Breaker',ic:'🧱',cat:'Arcade',d:'Smash every brick with the ball'},
+ {id:'aim',name:'Aim Trainer',ic:'🎯',cat:'Arcade',d:'Click the targets fast and show your reflexes'},
+ {id:'g2048',name:'2048 Merge',ic:'🔢',cat:'Puzzle',d:'Slide and merge tiles to build the biggest number'},
+ {id:'wordle',name:'Word Guess',ic:'🔤',cat:'Puzzle',d:'Guess the hidden 5-letter word'},
+ {id:'mines',name:'Minesweeper',ic:'💣',cat:'Puzzle',d:'Clear the field without hitting a mine'},
+ {id:'tetris',name:'Block Stack',ic:'🧩',cat:'Puzzle',d:'Stack falling blocks and clear the lines'},
+ {id:'c4',name:'Connect Four',ic:'🔴',cat:'Board',d:'Line up four discs before the CPU does'},
+ {id:'fruit',name:'Fruit Slash',ic:'🍉',cat:'Arcade',d:'Swipe to slice fruits, avoid the bombs'}];
 const LV={easy:{l:'Easy 😊',m:1},medium:{l:'Medium 😎',m:2},hard:{l:'Hard 🔥',m:3}};
 const gname=id=>GAMES.find(g=>g.id===id)?.name||id;
 
@@ -376,37 +376,38 @@ function drawSnake(x,pts,R,now){const sm=sSamples(pts,Math.max(2,R*.26),R*3.4),n
 function Snake({lv,onEnd}){
  const cv=useRef(),C=React.useContext(GC),[sc,setSc]=useState(0);
  useEffect(()=>{C.sc&&C.sc(sc)},[sc]);
- const st=useRef({s:[[7,7],[6,7],[5,7]],prev:null,d:[1,0],nd:[1,0],f:[11,7],sc:0});
- const go=m=>{const S=st.current;if(m[0]+S.d[0]||m[1]+S.d[1])S.nd=m};
+ const st=useRef({s:[[7,7],[6,7],[5,7]],prev:null,d:[1,0],q:[],f:[11,7],sc:0});
+ const go=m=>{if(C.isPaused&&C.isPaused())return;const S=st.current,last=S.q.length?S.q[S.q.length-1]:S.d;if((m[0]+last[0]||m[1]+last[1])&&(m[0]!==last[0]||m[1]!==last[1])&&S.q.length<2)S.q.push(m)};
  useEffect(()=>{
   const N=15,CS=40,W=N*CS,R=17.2,wrap=lv==='easy',spd={easy:150,medium:105,hard:72}[lv],S=st.current,c=cv.current,SC=Math.min(3,Math.max(2,window.devicePixelRatio||2));
   c.width=W*SC;c.height=W*SC;const x=c.getContext('2d'),bg=makeGrass(W,W,SC,7,CS);
-  S.t0=performance.now();S.P=[];S.T=[];S.sh=0;S.fs=S.t0;S.dead=false;S.fl=0;
-  const place=()=>{do{S.f=[Math.random()*N|0,Math.random()*N|0]}while(S.s.some(p=>p[0]==S.f[0]&&p[1]==S.f[1]));S.fs=performance.now()};
+  S.t0=performance.now();S.P=[];S.T=[];S.sh=0;S.fs=S.t0;S.dead=false;S.fl=0;let endT=0;
+  const place=()=>{if(S.s.length>=N*N){S.dead=true;WON.v=true;SFX.win();endT=setTimeout(()=>onEnd(S.sc+100),800);return false}
+   do{S.f=[Math.random()*N|0,Math.random()*N|0]}while(S.s.some(p=>p[0]==S.f[0]&&p[1]==S.f[1]));S.fs=performance.now();return true};
   const burst=(px,py)=>{for(let i=0;i<18;i++){const a=Math.random()*6.28,v=1+Math.random()*3.2;S.P.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,l:1,c:i%3?'#e2231f':'#7ccf4a',r:1.5+Math.random()*2.4})}};
-  const die=()=>{if(S.dead)return;S.dead=true;S.sh=10;SFX.kill();setTimeout(()=>onEnd(S.sc),1000)};
-  const tick=()=>{if(S.dead)return;S.d=S.nd;S.prev=S.s.map(p=>[p[0],p[1]]);let h=[S.s[0][0]+S.d[0],S.s[0][1]+S.d[1]];if(wrap)h=[(h[0]+N)%N,(h[1]+N)%N];
+  const die=()=>{if(S.dead)return;S.dead=true;S.sh=10;SFX.kill();endT=setTimeout(()=>onEnd(S.sc),1000)};
+  const tick=()=>{if(S.dead)return;if(S.q.length)S.d=S.q.shift();S.prev=S.s.map(p=>[p[0],p[1]]);let h=[S.s[0][0]+S.d[0],S.s[0][1]+S.d[1]];if(wrap)h=[(h[0]+N)%N,(h[1]+N)%N];
    const eat=h[0]===S.f[0]&&h[1]===S.f[1],body=eat?S.s:S.s.slice(0,-1);
    if(h[0]<0||h[1]<0||h[0]>=N||h[1]>=N||body.some(p=>p[0]===h[0]&&p[1]===h[1])){S.prev=null;die();return}
    S.s.unshift(h);if(!eat)S.s.pop();S.t0=performance.now();
    if(eat){S.sc+=10;setSc(S.sc);SFX.eat();burst((h[0]+.5)*CS,(h[1]+.5)*CS);S.T.push({x:(h[0]+.5)*CS,y:(h[1]+.5)*CS,t:1});S.sh=3;place()}};
-  const key=e=>{const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]}[e.key];if(m){go(m);e.preventDefault()}};
-  let tx=0,ty=0;const ts=e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},te=e=>{const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;if(Math.max(Math.abs(dx),Math.abs(dy))<22)return;Math.abs(dx)>Math.abs(dy)?go([dx>0?1:-1,0]):go([0,dy>0?1:-1])};
+  const key=e=>{if(C.isPaused&&C.isPaused())return;const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]}[e.key.length===1?e.key.toLowerCase():e.key];if(m){go(m);e.preventDefault()}};
+  let tx=0,ty=0;const ts=e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},te=e=>{if(C.isPaused&&C.isPaused())return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;if(Math.max(Math.abs(dx),Math.abs(dy))<22)return;Math.abs(dx)>Math.abs(dy)?go([dx>0?1:-1,0]):go([0,dy>0?1:-1])};
   window.addEventListener('keydown',key);c.addEventListener('touchstart',ts,{passive:true});c.addEventListener('touchend',te);
   const t=setInterval(tick,spd);let raf;
-  const draw=()=>{const now=performance.now(),pr=S.dead?1:Math.min(1,(now-S.t0)/spd);
+  const draw=()=>{const paused=C.isPaused&&C.isPaused(),now=performance.now(),pr=(S.dead||paused)?1:Math.min(1,(now-S.t0)/spd);
    x.setTransform(SC,0,0,SC,0,0);x.clearRect(0,0,W,W);
    if(S.sh>.2){x.translate((Math.random()-.5)*S.sh,(Math.random()-.5)*S.sh);S.sh*=.88}
    x.drawImage(bg,0,0,W,W);
    const pop=Math.min(1,(now-S.fs)/260),fx=(S.f[0]+.5)*CS,fy=(S.f[1]+.5)*CS;drawApple(x,fx,fy,14.5,now,.3+.7*(1-Math.pow(1-pop,3)));
    const pts=S.s.map((p,k)=>{const o=(!S.prev||!S.prev[k])?p:S.prev[k],j=Math.hypot(p[0]-o[0],p[1]-o[1])>1.6;const a=j?p:o;return[(a[0]+(p[0]-a[0])*pr+.5)*CS,(a[1]+(p[1]-a[1])*pr+.5)*CS]});
-   drawSnake(x,pts,R,now);
+   drawSnake(x,pts,R,paused?S.t0:now);
    S.P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.l-=.03;if(p.l>0){x.globalAlpha=p.l;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}});x.globalAlpha=1;S.P=S.P.filter(p=>p.l>0);
    S.T.forEach(p=>{p.y-=.7;p.t-=.025;x.globalAlpha=Math.max(0,p.t);x.fillStyle='#fff';x.strokeStyle='#0a2a10';x.lineWidth=3;x.font='900 20px system-ui,sans-serif';x.textAlign='center';x.strokeText('+10',p.x,p.y-14);x.fillText('+10',p.x,p.y-14)});x.globalAlpha=1;S.T=S.T.filter(p=>p.t>0);
    if(S.dead){S.fl=Math.min(.45,S.fl+.03);x.fillStyle='rgba(200,20,20,'+S.fl+')';x.fillRect(0,0,W,W)}
    raf=requestAnimationFrame(draw)};
   raf=requestAnimationFrame(draw);
-  return()=>{clearInterval(t);cancelAnimationFrame(raf);window.removeEventListener('keydown',key);c.removeEventListener('touchstart',ts);c.removeEventListener('touchend',te)}},[]);
+  return()=>{clearInterval(t);clearTimeout(endT);cancelAnimationFrame(raf);window.removeEventListener('keydown',key);c.removeEventListener('touchstart',ts);c.removeEventListener('touchend',te)}},[]);
  return html`<div class="center"><p>Score: <b>${sc}</b> · ${lv==='easy'?'you can pass through walls':'hitting a wall ends the game'}</p>
  <canvas ref=${cv} style=${{width:'min(100%,360px)',aspectRatio:'1',borderRadius:14,touchAction:'none',display:'block',margin:'0 auto'}}></canvas>
  <div class="pad"><span></span><button onClick=${()=>go([0,-1])}>▲</button><span></span><button onClick=${()=>go([-1,0])}>◀</button><button onClick=${()=>go([0,1])}>▼</button><button onClick=${()=>go([1,0])}>▶</button></div></div>`;
@@ -473,17 +474,18 @@ function Memory({lv,onEnd}){
  const[a,b]=({easy:[0,4],medium:[4,10],hard:[10,18]})[lv],P=b-a,rows=P/2,C=React.useContext(GC);
  const[deck]=useState(()=>{const d=[];for(let i=a;i<b;i++)d.push(i,i);for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}return d});
  const[open,setOpen]=useState([]),[done,setDone]=useState([]),[bad,setBad]=useState([]),[mv,setMv]=useState(0),[sc,setSc]=useState(0),[st,setSt]=useState(0),[t,setT]=useState(0),[call,setCall]=useState(null),[motm,setMotm]=useState(null),[cw,setCw]=useState(140),[fin,setFin]=useState(false);
- const root=useRef(),cv=useRef(),pc=useRef(),hud=useRef(),miss=useRef({}),pts=useRef([]),raf=useRef(0),lock=useRef(false),final=useRef(10),gap=Math.max(8,Math.min(22,cw*.09));
+ const root=useRef(),cv=useRef(),pc=useRef(),hud=useRef(),miss=useRef({}),pts=useRef([]),raf=useRef(0),lock=useRef(false),final=useRef(10),tms=useRef([]),gap=Math.max(8,Math.min(22,cw*.09));
+ const later=(fn,ms)=>{const id=setTimeout(fn,ms);tms.current.push(id);return id};
  useEffect(()=>{C.sc&&C.sc(sc)},[sc]);
  useEffect(()=>{if(fin)return;const c=setInterval(()=>setT(x=>x+1),1000);return()=>clearInterval(c)},[fin]);
- useEffect(()=>()=>AU.amb(false),[]);
+ useEffect(()=>()=>{AU.amb(false);tms.current.forEach(clearTimeout);cancelAnimationFrame(raf.current)},[]);
  useEffect(()=>{const fit=()=>{const r=root.current;if(!r)return;const W=r.clientWidth,H=r.clientHeight;drawStadium(cv.current,W,H);pc.current.width=W;pc.current.height=H;const g=Math.max(8,Math.min(22,W*.014)),h=H-hud.current.offsetHeight-26;setCw(Math.max(56,Math.min((W-28-3*g)/4,(h-(rows-1)*g)/rows/1.34,300)))};fit();const ro=new ResizeObserver(fit);ro.observe(root.current);return()=>ro.disconnect()},[]);
- const run=()=>{if(raf.current)return;const x=pc.current.getContext('2d'),f=()=>{x.clearRect(0,0,pc.current.width,pc.current.height);const L=pts.current;for(let i=L.length-1;i>=0;i--){const p=L[i];p.vy+=.28;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=.2;p.l-=.011;if(p.l<=0){L.splice(i,1);continue}x.globalAlpha=p.l;x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.a);p.r?x.fillRect(-p.s,-p.s/4,p.s*2,p.s/2):x.fillRect(-p.s/2,-p.s/2,p.s,p.s);x.restore()}x.globalAlpha=1;if(L.length)raf.current=requestAnimationFrame(f);else{raf.current=0;x.clearRect(0,0,pc.current.width,pc.current.height)}};raf.current=requestAnimationFrame(f)};
- const burst=(i,n)=>{const el=root.current.querySelectorAll('.cc')[i],r=root.current.getBoundingClientRect(),q=el.getBoundingClientRect(),px=q.left-r.left+q.width/2,py=q.top-r.top+q.height/2;for(let k=0;k<n;k++){const an=Math.random()*6.28,v=3+Math.random()*9;pts.current.push({x:px,y:py,vx:Math.cos(an)*v,vy:Math.sin(an)*v-4,s:4+Math.random()*6,c:['#ffd23f','#ff4d94','#2ee59d','#58c7ff','#fff','#ff8f1f'][k%6],a:Math.random()*6,l:1,r:k%3==0})}run()};
- const flip=i=>{if(lock.current||fin||open.includes(i)||done.includes(i))return;AU.amb(true);const o=[...open,i];setOpen(o);if(o.length<2)return;lock.current=true;const m=mv+1,[x,y]=o;setMv(m);
-  if(deck[x]===deck[y]){setTimeout(()=>{const s=st+1,gn=10+(s-1)*5,ns=sc+gn,nd=[...done,x,y];setSt(s);setSc(ns);setDone(nd);setOpen([]);setCall({k:Date.now(),w:s>=3?'HAT-TRICK!':['SIX!','FOUR!','BOUNDARY!','HOWZAT!'][m%4],p:gn});AU.hit();AU.roar(s>=3);burst(x,70);burst(y,70);lock.current=false;
-   if(nd.length===deck.length){setFin(true);final.current=Math.max(10,ns+Math.max(0,P*15-t));setTimeout(()=>{let best=deck[0];deck.forEach(id=>{if((miss.current[id]||0)<(miss.current[best]||0))best=id});setMotm(best);AU.roar(true)},1300)}},550)}
-  else{miss.current[deck[x]]=(miss.current[deck[x]]||0)+1;miss.current[deck[y]]=(miss.current[deck[y]]||0)+1;setTimeout(()=>{setBad(o);AU.aww()},550);setTimeout(()=>{setOpen([]);setBad([]);setSt(0);lock.current=false},1200)}};
+ const run=()=>{if(raf.current)return;const x=pc.current?.getContext('2d');if(!x)return;const f=()=>{if(!pc.current){raf.current=0;return}x.clearRect(0,0,pc.current.width,pc.current.height);const L=pts.current;for(let i=L.length-1;i>=0;i--){const p=L[i];p.vy+=.28;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=.2;p.l-=.011;if(p.l<=0){L.splice(i,1);continue}x.globalAlpha=p.l;x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.a);p.r?x.fillRect(-p.s,-p.s/4,p.s*2,p.s/2):x.fillRect(-p.s/2,-p.s/2,p.s,p.s);x.restore()}x.globalAlpha=1;if(L.length)raf.current=requestAnimationFrame(f);else{raf.current=0;x.clearRect(0,0,pc.current.width,pc.current.height)}};raf.current=requestAnimationFrame(f)};
+ const burst=(i,n)=>{if(!root.current)return;const el=root.current.querySelectorAll('.cc')[i];if(!el)return;const r=root.current.getBoundingClientRect(),q=el.getBoundingClientRect(),px=q.left-r.left+q.width/2,py=q.top-r.top+q.height/2;for(let k=0;k<n;k++){const an=Math.random()*6.28,v=3+Math.random()*9;pts.current.push({x:px,y:py,vx:Math.cos(an)*v,vy:Math.sin(an)*v-4,s:4+Math.random()*6,c:['#ffd23f','#ff4d94','#2ee59d','#58c7ff','#fff','#ff8f1f'][k%6],a:Math.random()*6,l:1,r:k%3==0})}run()};
+ const flip=i=>{if((C.isPaused&&C.isPaused())||lock.current||fin||open.includes(i)||done.includes(i))return;AU.amb(true);const o=[...open,i];setOpen(o);if(o.length<2)return;lock.current=true;const m=mv+1,[x,y]=o;setMv(m);
+  if(deck[x]===deck[y]){later(()=>{const s=st+1,gn=10+(s-1)*5,ns=sc+gn,nd=[...done,x,y];setSt(s);setSc(ns);setDone(nd);setOpen([]);setCall({k:Date.now(),w:s>=3?'HAT-TRICK!':['SIX!','FOUR!','BOUNDARY!','HOWZAT!'][m%4],p:gn});AU.hit();AU.roar(s>=3);burst(x,70);burst(y,70);lock.current=false;
+   if(nd.length===deck.length){WON.v=true;setFin(true);final.current=Math.max(10,ns+Math.max(0,P*15-t));later(()=>{let best=deck[0];deck.forEach(id=>{if((miss.current[id]||0)<(miss.current[best]||0))best=id});setMotm(best);AU.roar(true)},1300)}},550)}
+  else{miss.current[deck[x]]=(miss.current[deck[x]]||0)+1;miss.current[deck[y]]=(miss.current[deck[y]]||0)+1;later(()=>{setBad(o);AU.aww()},550);later(()=>{setOpen([]);setBad([]);setSt(0);lock.current=false},1200)}};
  const M=motm!=null&&CP[motm];
  return html`<div class="cm" ref=${root} style=${{'--cw':cw+'px'}}><canvas ref=${cv} class="cm-bg"></canvas>
  <div class="cm-fl">${Array.from({length:18},(_,i)=>html`<i key=${i} style=${{left:(4+i*5.3)+'%',top:(30+(i*13%24))+'%',animationDelay:(i*.37%3)+'s'}}></i>`)}</div>
@@ -499,25 +501,26 @@ function MathGame({lv,onEnd}){
  const mk=()=>{const R={easy:10,medium:30,hard:80}[lv],a=1+Math.random()*R|0,b=1+Math.random()*R|0,ops=lv==='easy'?['+','-']:['+','-','×'],o=ops[Math.random()*ops.length|0];
   if(o=='×'){const M=lv=='hard'?15:9,x=1+Math.random()*M|0,y=1+Math.random()*M|0;return{q:x+' × '+y,a:x*y}}
   return o=='+'?{q:a+' + '+b,a:a+b}:{q:Math.max(a,b)+' − '+Math.min(a,b),a:Math.abs(a-b)}};
- const[q,setQ]=useState(mk),[v,setV]=useState(''),[t,setT]=useState(45),[sc,setSc]=useState(0),sr=useRef(0),[bad,setBad]=useState(false);const C=React.useContext(GC);useEffect(()=>{C.sc&&C.sc(sc)},[sc]);useEffect(()=>{C.tm&&C.tm(t)},[t]);
- useEffect(()=>{const c=setInterval(()=>setT(x=>x-1),1000);return()=>clearInterval(c)},[]);
- useEffect(()=>{if(t==0)onEnd(sr.current)},[t]);
- const sub=e=>{e.preventDefault();if(+v===q.a){sr.current+=10;setSc(sr.current);setBad(false)}else setBad(true);setV('');setQ(mk())};
+ const[q,setQ]=useState(mk),[v,setV]=useState(''),[t,setT]=useState(45),[sc,setSc]=useState(0),sr=useRef(0),inp=useRef(),[bad,setBad]=useState(false);const C=React.useContext(GC);useEffect(()=>{C.sc&&C.sc(sc)},[sc]);useEffect(()=>{C.tm&&C.tm(t)},[t]);
+ useEffect(()=>{const c=setInterval(()=>setT(x=>x>0?x-1:0),1000);return()=>clearInterval(c)},[]);
+ useEffect(()=>{if(t<=0)onEnd(sr.current)},[t]);
+ const sub=e=>{e.preventDefault();if((C.isPaused&&C.isPaused())||v.trim()==='')return;if(+v===q.a){sr.current+=10;setSc(sr.current);setBad(false);SFX.eat()}else{setBad(true);SFX.kill()}setV('');setQ(mk());inp.current&&inp.current.focus()};
  return html`<div class="center"><p>⏱ <b>${t}s</b> · Score: <b>${sc}</b></p><div class="big">${q.q} = ?</div>
- <form onSubmit=${sub} style=${{maxWidth:260,margin:'14px auto'}}><input type="number" autoFocus value=${v} onChange=${e=>setV(e.target.value)} placeholder="Type your answer and press Enter"/></form>
+ <form onSubmit=${sub} style=${{display:'flex',gap:8,maxWidth:280,margin:'14px auto'}}><input ref=${inp} type="number" inputMode="numeric" autoFocus value=${v} onChange=${e=>setV(e.target.value)} placeholder="Answer"/><button type="submit" class="pri">OK</button></form>
  ${bad&&html`<div class="mute">Previous answer was wrong ❌</div>`}</div>`;
 }
 
 function Mole({lv,onEnd}){
  const D={easy:1000,medium:700,hard:450}[lv];
- const[a,setA]=useState(-1),[sc,setSc]=useState(0),[t,setT]=useState(30),r=useRef(0);const C=React.useContext(GC);useEffect(()=>{C.sc&&C.sc(sc)},[sc]);useEffect(()=>{C.tm&&C.tm(t)},[t]);
- useEffect(()=>{const m=setInterval(()=>setA(Math.random()*9|0),D),c=setInterval(()=>setT(x=>x-1),1000);return()=>{clearInterval(m);clearInterval(c)}},[]);
- useEffect(()=>{if(t==0)onEnd(r.current)},[t]);
- const hit=i=>{if(i===a){r.current+=10;setSc(r.current);setA(-1)}};
+ const[a,setA]=useState(-1),[bonk,setBonk]=useState(-1),[sc,setSc]=useState(0),[t,setT]=useState(30),r=useRef(0),ar=useRef(-1);const C=React.useContext(GC);useEffect(()=>{C.sc&&C.sc(sc)},[sc]);useEffect(()=>{C.tm&&C.tm(t)},[t]);
+ useEffect(()=>{const m=setInterval(()=>{let next;do{next=Math.random()*9|0}while(next===ar.current);ar.current=next;setA(next)},D),c=setInterval(()=>setT(x=>x>0?x-1:0),1000);return()=>{clearInterval(m);clearInterval(c)}},[]);
+ useEffect(()=>{if(t<=0)onEnd(r.current)},[t]);
+ const hit=i=>{if(C.isPaused&&C.isPaused())return;if(i===a){r.current+=10;setSc(r.current);ar.current=-1;setA(-1);setBonk(i);SFX.eat();setTimeout(()=>setBonk(b=>b===i?-1:b),180)}};
  return html`<div class="center"><p>⏱ <b>${t}s</b> · Score: <b>${sc}</b></p>
- <div class="cards" style=${{gridTemplateColumns:'repeat(3,1fr)',maxWidth:320}}>${[...Array(9)].map((_,i)=>html`<button key=${i} class="hole" onClick=${()=>hit(i)}>${a===i?'🐭':''}</button>`)}</div></div>`;
+ <div class="cards" style=${{gridTemplateColumns:'repeat(3,1fr)',maxWidth:320}}>${[...Array(9)].map((_,i)=>html`<button key=${i} class="hole" onPointerDown=${()=>hit(i)}>${a===i?'🐭':bonk===i?'💥':''}</button>`)}</div></div>`;
 }
 function TicTac({lv,onEnd}){
+ const C=React.useContext(GC);
  const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
  const win=b=>{for(const[a,c,d]of L)if(b[a]&&b[a]==b[c]&&b[a]==b[d])return b[a];return b.every(Boolean)?'D':null};
  const mm=(b,p)=>{const w=win(b);if(w=='O')return 1;if(w=='X')return -1;if(w=='D')return 0;let best=p=='O'?-2:2;b.forEach((v,i)=>{if(!v){b[i]=p;const s=mm(b,p=='O'?'X':'O');b[i]=null;best=p=='O'?Math.max(best,s):Math.min(best,s)}});return best};
@@ -527,67 +530,74 @@ function TicTac({lv,onEnd}){
   if(lv==='medium'){const m=tryP('O');if(m!=null)return m;const k=tryP('X');return k!=null?k:rnd()}
   if(Math.random()<.2)return rnd();
   let bi=e[0],bs=-2;e.forEach(i=>{b[i]='O';const s=mm(b,'X');b[i]=null;if(s>bs){bs=s;bi=i}});return bi};
- const[b,setB]=useState(Array(9).fill(null)),[r,setR]=useState(1),[sc,setSc]=useState(0),[msg,setMsg]=useState(''),lock=useRef(false),S=useRef(0);
+ const[b,setB]=useState(Array(9).fill(null)),[r,setR]=useState(1),[sc,setSc]=useState(0),[msg,setMsg]=useState(''),lock=useRef(false),S=useRef(0),W=useRef(0),tm=useRef(0);
  const[pvp,setPvp]=useState(false),tn=useRef('X');
- const endRound=res=>{lock.current=true;S.current+=res=='X'?20:res=='D'?5:0;setSc(S.current);setMsg(res=='X'?(pvp?'Player 1 wins! 🎉':'You win! 🎉'):res=='D'?'Draw 🤝':(pvp?'Player 2 wins! ⭕':'CPU wins 🤖'));
-  setTimeout(()=>{if(r>=5){onEnd(S.current);return}setR(r+1);setB(Array(9).fill(null));setMsg('');tn.current='X';lock.current=false},900)};
- const play=i=>{if(lock.current||b[i])return;const nb=[...b];
+ useEffect(()=>{C.sc&&C.sc(sc)},[sc]);
+ useEffect(()=>()=>clearTimeout(tm.current),[]);
+ const endRound=res=>{lock.current=true;if(res==='X')W.current++;S.current+=res=='X'?20:res=='D'?5:0;setSc(S.current);setMsg(res=='X'?(pvp?'Player 1 wins! 🎉':'You win! 🎉'):res=='D'?'Draw 🤝':(pvp?'Player 2 wins! ⭕':'CPU wins 🤖'));
+  tm.current=setTimeout(()=>{if(r>=5){if(W.current>=3||S.current>=50)WON.v=true;onEnd(S.current);return}setR(r+1);setB(Array(9).fill(null));setMsg('');tn.current='X';lock.current=false},900)};
+ const play=i=>{if((C.isPaused&&C.isPaused())||lock.current||b[i])return;const nb=[...b];
   if(pvp){nb[i]=tn.current;const w=win(nb);setB(nb);if(w)endRound(w);else tn.current=tn.current==='X'?'O':'X';return}
   nb[i]='X';let w=win(nb);if(!w){nb[cpu(nb)]='O';w=win(nb)}setB(nb);if(w)endRound(w)};
- return html`<div class="center"><p>Round <b>${r}/5</b> · Score: <b>${sc}</b> · ${pvp?'Player 1 = ❌, Player 2 = ⭕':'You = ❌, CPU = ⭕'}</p><p><button onClick=${()=>{if(r===1&&b.every(v=>!v))setPvp(!pvp)}}>${pvp?'Mode: 2 Players':'Mode: vs Computer'} (tap to switch)</button></p>
+ const canSwitch=r===1&&b.every(v=>!v);
+ return html`<div class="center"><p>Round <b>${r}/5</b> · Score: <b>${sc}</b> · ${pvp?'Player 1 = ❌, Player 2 = ⭕':'You = ❌, CPU = ⭕'}</p><p><button disabled=${!canSwitch} onClick=${()=>{if(canSwitch)setPvp(!pvp)}}>${pvp?'Mode: 2 Players':'Mode: vs Computer'}${canSwitch?' (tap to switch)':''}</button></p>
  <div class="cards" style=${{gridTemplateColumns:'repeat(3,1fr)',maxWidth:300}}>${b.map((v,i)=>html`<button key=${i} class="mem" onClick=${()=>play(i)}>${v=='X'?'❌':v=='O'?'⭕':''}</button>`)}</div><p><b>${msg}</b></p></div>`;
 }
 
 function Guess({lv,onEnd}){
- const N={easy:50,medium:100,hard:500}[lv],T={easy:8,medium:8,hard:10}[lv];
- const[s]=useState(()=>1+Math.random()*N|0),[v,setV]=useState(''),[tr,setTr]=useState(0),[hint,setHint]=useState('I am thinking of a number between 1 and '+N+'…');
- const sub=e=>{e.preventDefault();const g=+v;if(!g)return;setV('');const t=tr+1;setTr(t);
-  if(g===s)return onEnd((T-t+1)*10);if(t>=T)return onEnd(0);setHint(g<s?'⬆ Go higher':'⬇ Go lower')};
- return html`<div class="center"><p>Attempts: <b>${tr}/${T}</b> · Guess faster for more points!</p><div class="big" style=${{fontSize:24}}>${hint}</div>
- <form onSubmit=${sub} style=${{maxWidth:260,margin:'14px auto'}}><input type="number" autoFocus value=${v} onChange=${e=>setV(e.target.value)} placeholder="Enter your guess"/></form></div>`;
+ const C=React.useContext(GC),N={easy:50,medium:100,hard:500}[lv],T={easy:8,medium:8,hard:10}[lv];
+ const[s]=useState(()=>1+Math.random()*N|0),[v,setV]=useState(''),[tr,setTr]=useState(0),[lo,setLo]=useState(1),[hi,setHi]=useState(N),[hint,setHint]=useState('I am thinking of a number between 1 and '+N+'…');
+ useEffect(()=>{C.sc&&C.sc(0)},[]);
+ const sub=e=>{e.preventDefault();if(C.isPaused&&C.isPaused())return;const g=parseInt(v,10);if(!Number.isFinite(g)||g<1||g>N){setHint(`Enter a number between 1 and ${N}`);return}setV('');const t=tr+1;setTr(t);
+  if(g===s){WON.v=true;const pts=(T-t+1)*10;C.sc&&C.sc(pts);return onEnd(pts)}if(t>=T)return onEnd(0);if(g<s){setLo(l=>Math.max(l,g+1));setHint(`⬆ Go higher (${Math.max(lo,g+1)}–${hi})`)}else{setHi(h=>Math.min(h,g-1));setHint(`⬇ Go lower (${lo}–${Math.min(hi,g-1)})`)}};
+ return html`<div class="center"><p>Attempts: <b>${tr}/${T}</b> · Range: <b>${lo}–${hi}</b></p><div class="big" style=${{fontSize:22}}>${hint}</div>
+ <form onSubmit=${sub} style=${{display:'flex',gap:8,maxWidth:280,margin:'14px auto'}}><input type="number" inputMode="numeric" min="1" max=${N} autoFocus value=${v} onChange=${e=>setV(e.target.value)} placeholder="Your guess"/><button type="submit" class="pri">Guess</button></form></div>`;
 }
 function Car({lv,onEnd}){
- const cv=useRef(),st=useRef({l:1,o:[],sc:0,t:0,y:0}),[sc,setSc]=useState(0);
- const mv=d=>{const S=st.current;S.l=Math.max(0,Math.min(2,S.l+d))};
+ const C=React.useContext(GC),cv=useRef(),st=useRef({l:1,o:[],sc:0,t:0,y:0,ngap:20}),[sc,setSc]=useState(0);
+ useEffect(()=>{C.sc&&C.sc(sc)},[sc]);
+ const mv=d=>{if(C.isPaused&&C.isPaused())return;const S=st.current;S.l=Math.max(0,Math.min(2,S.l+d))};
  useEffect(()=>{
-  const S=st.current,x=cv.current.getContext('2d'),sp0={easy:3,medium:4.5,hard:6.5}[lv],gap0={easy:70,medium:55,hard:45}[lv];let sp=sp0,gap=gap0;
-  const key=e=>{if(e.key=='ArrowLeft'){mv(-1);e.preventDefault()}if(e.key=='ArrowRight'){mv(1);e.preventDefault()}};
+  const S=st.current,c=cv.current,x=c.getContext('2d'),sp0={easy:3,medium:4.5,hard:6.5}[lv],gap0={easy:70,medium:55,hard:45}[lv];let sp=sp0,gap=gap0;S.ngap=20;
+  const key=e=>{if(C.isPaused&&C.isPaused())return;const k=e.key;if(k=='ArrowLeft'||k=='a'||k=='A'){mv(-1);e.preventDefault()}if(k=='ArrowRight'||k=='d'||k=='D'){mv(1);e.preventDefault()}};
   window.addEventListener('keydown',key);
   const draw=()=>{const gr=x.createLinearGradient(0,0,0,360);gr.addColorStop(0,'#1d2030');gr.addColorStop(1,'#34394d');x.fillStyle=gr;x.fillRect(0,0,240,360);x.fillStyle='#fff';for(let l=1;l<3;l++)for(let y=-40+S.y;y<360;y+=40)x.fillRect(l*80-2,y,4,20);
    S.o.forEach(o=>carSp(x,o.l*80+40,o.y,['#f5a623','#2ee59d','#4aa8ff'][o.l]));carSp(x,S.l*80+40,300,'#e0287a',1)};
   const t=setInterval(()=>{
    S.t++;sp=sp0+Math.min(S.t/900*sp0*.8,sp0*1.2);gap=Math.max(26,Math.round(gap0*sp0/sp));S.y=(S.y+sp)%40;
-   if(S.t%gap==0){const a=Math.random()*3|0;S.o.push({l:a,y:-50});if(lv==='hard'&&Math.random()<.5)S.o.push({l:(a+1+(Math.random()*2|0))%3,y:-50})}
+   if(--S.ngap<=0){const a=Math.random()*3|0;S.o.push({l:a,y:-50});if(lv==='hard'&&Math.random()<.5)S.o.push({l:(a+1+(Math.random()*2|0))%3,y:-50});S.ngap=gap}
    S.o.forEach(o=>o.y+=sp);
-   if(S.o.some(o=>o.l==S.l&&o.y>250&&o.y<350)){clearInterval(t);onEnd(S.sc);return}
+   if(S.o.some(o=>o.l==S.l&&o.y>250&&o.y<350)){clearInterval(t);SFX.kill();onEnd(S.sc);return}
    const n=S.o.length;S.o=S.o.filter(o=>o.y<380);if(S.o.length<n){S.sc+=(n-S.o.length)*5;setSc(S.sc)}
    draw()},30);
   draw();return()=>{clearInterval(t);window.removeEventListener('keydown',key)}},[]);
- return html`<div class="center"><p>Score: <b>${sc}</b> · steer with the ◀ ▶ keys or buttons</p><canvas ref=${cv} width="240" height="360"></canvas>
+ const tap=e=>{const r=cv.current.getBoundingClientRect();mv((e.clientX-r.left)<r.width/2?-1:1)};
+ return html`<div class="center"><p>Score: <b>${sc}</b> · steer with ◀ ▶, A/D, or tap left/right</p><canvas ref=${cv} width="240" height="360" onPointerDown=${tap}></canvas>
  <div class="pad"><button onClick=${()=>mv(-1)}>◀</button><span></span><button onClick=${()=>mv(1)}>▶</button></div></div>`;
 }
 
 function Bike({lv,onEnd}){
- const cv=useRef(),st=useRef({y:0,vy:0,o:[],sc:0,next:50}),[sc,setSc]=useState(0);
- const jump=()=>{const S=st.current;if(S.y===0)S.vy=11};
+ const C=React.useContext(GC),cv=useRef(),st=useRef({y:0,vy:0,o:[],sc:0,next:50,f:0}),[sc,setSc]=useState(0);
+ useEffect(()=>{C.sc&&C.sc(sc)},[sc]);
+ const jump=()=>{if(C.isPaused&&C.isPaused())return;const S=st.current;if(S.y===0){S.vy=11;SFX.move()}};
  useEffect(()=>{
   const S=st.current,x=cv.current.getContext('2d'),sp={easy:4,medium:5.5,hard:7.5}[lv];
-  const key=e=>{if(e.key==' '||e.key=='ArrowUp'){jump();e.preventDefault()}};
+  const key=e=>{if(C.isPaused&&C.isPaused())return;if(e.key==' '||e.key=='ArrowUp'||e.key=='w'||e.key=='W'){jump();e.preventDefault()}};
   window.addEventListener('keydown',key);
   const draw=()=>{const g=x.createLinearGradient(0,0,0,160);g.addColorStop(0,'#5aa9ff');g.addColorStop(1,'#ffd6a5');x.fillStyle=g;x.fillRect(0,0,400,200);x.fillStyle='#fff3b0';x.beginPath();x.arc(330,40,18,0,7);x.fill();
-   const off=Date.now()/30%200;x.fillStyle='#7fb36b';for(let i=-1;i<3;i++){x.beginPath();x.arc(i*200+60-off,170,70,Math.PI,0);x.fill()}
-   x.fillStyle='#4f8a3b';x.fillRect(0,160,400,40);x.fillStyle='#3b6e2d';for(let i=0;i<12;i++)x.fillRect((((i*40-Date.now()/6)%480)+480)%480-20,168,18,3);
+   const off=(S.f*1.2)%200;x.fillStyle='#7fb36b';for(let i=-1;i<3;i++){x.beginPath();x.arc(i*200+60-off,170,70,Math.PI,0);x.fill()}
+   x.fillStyle='#4f8a3b';x.fillRect(0,160,400,40);x.fillStyle='#3b6e2d';for(let i=0;i<12;i++)x.fillRect((((i*40-S.f*sp)%480)+480)%480-20,168,18,3);
    S.o.forEach(o=>{x.fillStyle='#6d5a4a';x.beginPath();x.moveTo(o.x,160);x.lineTo(o.x+o.w*.2,160-o.h);x.lineTo(o.x+o.w*.8,160-o.h*.85);x.lineTo(o.x+o.w,160);x.fill();x.fillStyle='#8a7562';x.fillRect(o.x+o.w*.25,160-o.h+3,o.w*.3,4)});
-   bikeSp(x,66,160-S.y,Date.now()/60)};
+   bikeSp(x,66,160-S.y,S.f*.5)};
   const t=setInterval(()=>{
-   S.vy-=.6;S.y+=S.vy;if(S.y<=0){S.y=0;S.vy=0}
+   S.f++;S.vy-=.6;S.y+=S.vy;if(S.y<=0){S.y=0;S.vy=0}
    if(--S.next<=0){S.o.push({x:400,w:22,h:28+Math.random()*22|0});S.next=55+Math.random()*50|0}
    S.o.forEach(o=>{o.x-=sp;if(!o.p&&o.x+o.w<50){o.p=1;S.sc+=10;setSc(S.sc)}});S.o=S.o.filter(o=>o.x>-40);
-   if(S.o.some(o=>o.x<82&&o.x+o.w>50&&S.y<o.h-2)){clearInterval(t);onEnd(S.sc);return}
+   if(S.o.some(o=>o.x<82&&o.x+o.w>50&&S.y<o.h-2)){clearInterval(t);SFX.kill();onEnd(S.sc);return}
    draw()},30);
   draw();return()=>{clearInterval(t);window.removeEventListener('keydown',key)}},[]);
- return html`<div class="center"><p>Score: <b>${sc}</b> · jump with Space, ⬆ or the Jump button</p><canvas ref=${cv} width="400" height="200" onClick=${jump}></canvas>
- <p><button class="pri" style=${{padding:'14px 40px'}} onClick=${jump}>⬆ Jump</button></p></div>`;
+ return html`<div class="center"><p>Score: <b>${sc}</b> · jump with Space, ⬆ or the Jump button</p><canvas ref=${cv} width="400" height="200" onPointerDown=${jump}></canvas>
+ <p><button class="pri" style=${{padding:'14px 40px'}} onPointerDown=${jump}>⬆ Jump</button></p></div>`;
 }
 
 function Admin({rows,db,onDel}){
@@ -596,7 +606,7 @@ function Admin({rows,db,onDel}){
  const csv=()=>{const e=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const a=['PLAYERS','id,name,total,plays,'+GAMES.map(g=>g.id).join(',')].concat(rows.map(r=>[r.id,r.name,r.total,r.plays,...GAMES.map(g=>r.best?.[g.id]||0)].map(e).join(',')));
   const b=['','HISTORY','time,name,game,level,points'].concat(h.map(x=>[new Date(x.ts).toISOString(),x.name,x.game,x.lv,x.pts].map(e).join(',')));
-  claude.use('downloads').then(d=>d?d.save({filename:'pintuverse-data.csv',data:a.concat(b).join('\n')}).then(()=>setMsg('Saved ✅')):setMsg('Download not available')).catch(()=>setMsg('Download cancelled or failed'))};
+  try{const blob=new Blob([a.concat(b).join('\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob),lk=document.createElement('a');lk.href=url;lk.download='pintuverse-data.csv';document.body.appendChild(lk);lk.click();lk.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);setMsg('Saved ✅')}catch(err){setMsg('Download failed')}};
  return html`<div class="card"><h2>👑 Admin – All data</h2><div class="mute">Total players: ${rows.length} · Game records: ${h.length}</div>
  <p><button class="pri" onClick=${csv}>⬇ CSV download</button> ${msg}</p>
  <div class="scroll"><table><thead><tr><th>Player</th><th>Points</th><th>Plays</th><th></th></tr></thead><tbody>${rows.map(r=>html`<tr key=${r.id}><td>${r.name}</td><td>${r.total||0}</td><td>${r.plays||0}</td><td><button onClick=${()=>sure===r.id?(onDel(r.id),setSure(null)):setSure(r.id)}>${sure===r.id?'Sure?':'🗑'}</button></td></tr>`)}</tbody></table></div>
@@ -637,82 +647,101 @@ function Wallet({me,onClaim}){const xp=me.xp??me.total??0,L=lvlOf(xp),a=60*(L-1)
  <div class="stat"><span class="mute">COINS</span><b><i class="coin"></i><${Count} v=${me.coins||0}/></b></div><div class="stat"><span class="mute">STREAK</span><b>${me.streak||0} days</b></div>
  <button class=${can?'pri':''} disabled=${!can} onClick=${onClaim}>${can?'Claim daily bonus':'Come back tomorrow'}</button></div>`}
 function Flappy({lv,onEnd}){
- const cv=useRef(),st=useRef({y:150,v:0,p:[],sc:0,t:0}),[sc,setSc]=useState(0);
- const flap=()=>{st.current.v=-5.6};
+ const C=React.useContext(GC),cv=useRef(),st=useRef({y:150,v:0,p:[],sc:0,t:0,started:false}),[sc,setSc]=useState(0);
+ useEffect(()=>{C.sc&&C.sc(sc)},[sc]);
+ const flap=()=>{if(C.isPaused&&C.isPaused())return;st.current.started=true;st.current.v=-5.6;SFX.move()};
  useEffect(()=>{
   const S=st.current,x=cv.current.getContext('2d'),G={easy:130,medium:108,hard:92}[lv],sp={easy:2.2,medium:2.9,hard:3.6}[lv];
-  const key=e=>{if(e.key==' '||e.key=='ArrowUp'){flap();e.preventDefault()}};window.addEventListener('keydown',key);
+  const key=e=>{if(C.isPaused&&C.isPaused())return;if(e.key==' '||e.key=='ArrowUp'||e.key=='w'||e.key=='W'){flap();e.preventDefault()}};window.addEventListener('keydown',key);
   const draw=()=>{const g=x.createLinearGradient(0,0,0,320);g.addColorStop(0,'#15245e');g.addColorStop(1,'#f0a04b');x.fillStyle=g;x.fillRect(0,0,300,320);
    S.p.forEach(p=>{const q=x.createLinearGradient(p.x,0,p.x+44,0);q.addColorStop(0,'#1f9d4c');q.addColorStop(.5,'#5ef08a');q.addColorStop(1,'#1f9d4c');x.fillStyle=q;x.fillRect(p.x,0,44,p.t);x.fillRect(p.x,p.t+G,44,320);x.fillRect(p.x-3,p.t-14,50,14);x.fillRect(p.x-3,p.t+G,50,14)});
    x.fillStyle='#3b8f3a';x.fillRect(0,312,300,8);
-   x.save();x.translate(70,S.y);x.rotate(Math.max(-.5,Math.min(.9,S.v/9)));x.fillStyle='#ffd23f';x.beginPath();x.arc(0,0,11,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(4,-3,3.5,0,7);x.fill();x.fillStyle='#111';x.beginPath();x.arc(5,-3,1.6,0,7);x.fill();x.fillStyle='#ff7a29';x.beginPath();x.moveTo(9,1);x.lineTo(18,4);x.lineTo(9,7);x.fill();x.restore()};
+   const by=S.started?S.y:150+Math.sin(S.t*.1)*6;
+   x.save();x.translate(70,by);x.rotate(Math.max(-.5,Math.min(.9,S.v/9)));x.fillStyle='#ffd23f';x.beginPath();x.arc(0,0,11,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(4,-3,3.5,0,7);x.fill();x.fillStyle='#111';x.beginPath();x.arc(5,-3,1.6,0,7);x.fill();x.fillStyle='#ff7a29';x.beginPath();x.moveTo(9,1);x.lineTo(18,4);x.lineTo(9,7);x.fill();x.restore();
+   if(!S.started){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(42,200,216,30);x.fillStyle='#fff';x.font='700 13px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('Tap or press Space to fly!',150,215)}};
   const t=setInterval(()=>{
-   S.t++;if(S.t<40){draw();return}
-   S.v+=.3;S.y+=S.v;
+   S.t++;if(!S.started){draw();return}
+   S.v+=.3;S.y+=S.v;if(S.y<11){S.y=11;S.v=0}
    if(S.t%Math.round(170/sp)==0)S.p.push({x:300,t:40+Math.random()*(320-G-90)|0,d:0});
-   S.p.forEach(p=>{p.x-=sp;if(!p.d&&p.x+44<59){p.d=1;S.sc+=10;setSc(S.sc)}});S.p=S.p.filter(p=>p.x>-60);
-   if(S.y<9||S.y>312||S.p.some(p=>p.x<81&&p.x+44>59&&(S.y-9<p.t||S.y+9>p.t+G))){clearInterval(t);onEnd(S.sc);return}
+   S.p.forEach(p=>{p.x-=sp;if(!p.d&&p.x+44<59){p.d=1;S.sc+=10;setSc(S.sc);SFX.eat()}});S.p=S.p.filter(p=>p.x>-60);
+   if(S.y>312||S.p.some(p=>p.x<81&&p.x+44>59&&(S.y-9<p.t||S.y+9>p.t+G))){clearInterval(t);SFX.kill();onEnd(S.sc);return}
    draw()},16);
   draw();return()=>{clearInterval(t);window.removeEventListener('keydown',key)}},[]);
- return html`<div class="center"><p>Score: <b>${sc}</b> · Space or tap to flap</p><canvas ref=${cv} width="300" height="320" onClick=${flap}></canvas><p><button class="pri" style=${{padding:'14px 40px'}} onClick=${flap}>Flap</button></p></div>`;
+ return html`<div class="center"><p>Score: <b>${sc}</b> · Space or tap to flap</p><canvas ref=${cv} width="300" height="320" onPointerDown=${flap}></canvas><p><button class="pri" style=${{padding:'14px 40px'}} onPointerDown=${flap}>Flap</button></p></div>`;
 }
 
 function Simon({lv,onEnd}){
- const ms={easy:650,medium:450,hard:300}[lv],C=['#e0287a','#2ee59d','#4aa8ff','#ffd166'];
+ const C_CTX=React.useContext(GC),ms={easy:650,medium:450,hard:300}[lv],C=['#e0287a','#2ee59d','#4aa8ff','#ffd166'],NOTES=[261.6,329.6,392,523.3];
  const[seq,setSeq]=useState(()=>[Math.random()*4|0]),[pos,setPos]=useState(0),[lit,setLit]=useState(-1),[show,setShow]=useState(true);
- useEffect(()=>{if(!show)return;let i=0,t;const step=()=>{if(i>=seq.length){setLit(-1);setShow(false);setPos(0);return}setLit(seq[i]);t=setTimeout(()=>{setLit(-1);t=setTimeout(()=>{i++;step()},ms/3)},ms)};t=setTimeout(step,500);return()=>clearTimeout(t)},[show,seq]);
- const tap=i=>{if(show)return;if(i!==seq[pos])return onEnd((seq.length-1)*10);setLit(i);setTimeout(()=>setLit(-1),150);if(pos+1===seq.length){setShow(true);setSeq([...seq,Math.random()*4|0])}else setPos(pos+1)};
+ const tm=useRef(0);
+ useEffect(()=>{C_CTX.sc&&C_CTX.sc((seq.length-1)*10)},[seq]);
+ useEffect(()=>()=>clearTimeout(tm.current),[]);
+ useEffect(()=>{if(!show)return;let phase='wait',i=0,el=0,waitMs=400;
+  const iv=setInterval(()=>{el+=50;
+   if(phase==='wait'){if(el>=waitMs){el=0;if(i>=seq.length){clearInterval(iv);setLit(-1);setShow(false);setPos(0);return}phase='on';setLit(seq[i]);SFX.tone(NOTES[seq[i]],ms/1000*.9,'sine',.09)}}
+   else if(phase==='on'){if(el>=ms){el=0;setLit(-1);phase='gap'}}
+   else if(phase==='gap'){if(el>=ms/3){el=0;i++;if(i>=seq.length){clearInterval(iv);setLit(-1);setShow(false);setPos(0);return}phase='on';setLit(seq[i]);SFX.tone(NOTES[seq[i]],ms/1000*.9,'sine',.09)}}},50);
+  return()=>clearInterval(iv)},[show,seq]);
+ const tap=i=>{if(show||(C_CTX.isPaused&&C_CTX.isPaused()))return;if(i!==seq[pos]){SFX.kill();return onEnd((seq.length-1)*10)}SFX.tone(NOTES[i],.18,'sine',.09);setLit(i);clearTimeout(tm.current);tm.current=setTimeout(()=>setLit(-1),150);if(pos+1===seq.length){setShow(true);setSeq([...seq,Math.random()*4|0])}else setPos(pos+1)};
  return html`<div class="center"><p>Round <b>${seq.length}</b> · ${show?'Watch carefully…':'Your turn!'}</p>
- <div class="cards" style=${{gridTemplateColumns:'repeat(2,1fr)',maxWidth:300}}>${C.map((c,i)=>html`<button key=${i} class=${'simon'+(lit===i?' lit':'')} style=${{background:c,color:c}} onClick=${()=>tap(i)}></button>`)}</div></div>`;
+ <div class="cards" style=${{gridTemplateColumns:'repeat(2,1fr)',maxWidth:300}}>${C.map((c,i)=>html`<button key=${i} class=${'simon'+(lit===i?' lit':'')} style=${{background:c,color:c}} onPointerDown=${()=>tap(i)}></button>`)}</div></div>`;
 }
 
 function Stroop({lv,onEnd}){
- const W=[['RED','#ff3b5c'],['BLUE','#3b82f6'],['GREEN','#22c55e'],['YELLOW','#facc15']],n={easy:3,medium:4,hard:4}[lv];
+ const C=React.useContext(GC),W=[['RED','#ff3b5c'],['BLUE','#3b82f6'],['GREEN','#22c55e'],['YELLOW','#facc15']],n={easy:3,medium:4,hard:4}[lv];
  const mk=()=>{const a=Math.random()*n|0,m=Math.random()<.5,b=m?a:(a+1+(Math.random()*(n-1)|0))%n;return{w:W[a][0],c:W[b][1],ok:m}};
- const[q,setQ]=useState(mk),[t,setT]=useState(lv==='hard'?20:30),[sc,setSc]=useState(0),r=useRef(0);
- useEffect(()=>{const c=setInterval(()=>setT(x=>x-1),1000);return()=>clearInterval(c)},[]);
- useEffect(()=>{if(t==0)onEnd(r.current)},[t]);
- const ans=y=>{r.current=Math.max(0,r.current+(y===q.ok?10:-5));setSc(r.current);setQ(mk())};
- return html`<div class="center"><p>⏱ <b>${t}s</b> · Score: <b>${sc}</b></p><p class="mute">Does the word match its ink color?</p>
+ const[q,setQ]=useState(mk),[t,setT]=useState(lv==='hard'?20:30),[sc,setSc]=useState(0),[fb,setFb]=useState(''),r=useRef(0),qr=useRef(q);qr.current=q;
+ useEffect(()=>{C.sc&&C.sc(sc)},[sc]);useEffect(()=>{C.tm&&C.tm(t)},[t]);
+ useEffect(()=>{const c=setInterval(()=>setT(x=>x>0?x-1:0),1000);return()=>clearInterval(c)},[]);
+ useEffect(()=>{if(t<=0)onEnd(r.current)},[t]);
+ const ans=y=>{if(C.isPaused&&C.isPaused())return;const ok=y===qr.current.ok;r.current=Math.max(0,r.current+(ok?10:-5));setSc(r.current);setFb(ok?'✔ +10':'✘ -5');ok?SFX.eat():SFX.kill();setQ(mk())};
+ useEffect(()=>{const key=e=>{if(C.isPaused&&C.isPaused())return;if(e.key==='ArrowLeft'||e.key==='1'){ans(true);e.preventDefault()}else if(e.key==='ArrowRight'||e.key==='2'){ans(false);e.preventDefault()}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[]);
+ return html`<div class="center"><p>⏱ <b>${t}s</b> · Score: <b>${sc}</b></p><p class="mute">Does the word match its ink color? (◀ Match · ▶ No match)</p>
  <div class="big" style=${{color:q.c,margin:'18px 0'}}>${q.w}</div>
- <button class="pri" style=${{padding:'14px 30px',marginRight:10}} onClick=${()=>ans(true)}>Match ✔</button><button style=${{padding:'14px 30px'}} onClick=${()=>ans(false)}>No match ✘</button></div>`;
+ <button class="pri" style=${{padding:'14px 30px',marginRight:10}} onClick=${()=>ans(true)}>Match ✔</button><button style=${{padding:'14px 30px'}} onClick=${()=>ans(false)}>No match ✘</button>
+ <p class="mute" style=${{minHeight:22}}>${fb}</p></div>`;
 }
 
 function Breakout({lv,onEnd}){
- const cv=useRef(),st=useRef({px:105,bx:150,by:300,vx:2,vy:-3,sc:0,b:[]}),[sc,setSc]=useState(0);
+ const C=React.useContext(GC),cv=useRef(),st=useRef({px:105,bx:150,by:300,vx:2,vy:-3,sc:0,b:[]}),[sc,setSc]=useState(0);
+ useEffect(()=>{C.sc&&C.sc(sc)},[sc]);
  useEffect(()=>{
   const S=st.current,c=cv.current,x=c.getContext('2d'),R={easy:3,medium:4,hard:5}[lv],pw={easy:90,medium:70,hard:54}[lv],sp={easy:3.2,medium:4.2,hard:5.2}[lv];
-  S.vx=sp*.6;S.vy=-sp;S.px=150-pw/2;
+  S.vx=sp*.6;S.vy=-sp;S.px=150-pw/2;const keys={L:0,R:0};
   for(let r=0;r<R+1;r++)for(let k=0;k<8;k++)S.b.push({x:k*37.5+3,y:r*18+30,a:1,r});
   const mv=px=>{S.px=Math.max(0,Math.min(300-pw,px-pw/2))};
-  const mm=e=>mv((e.clientX-c.getBoundingClientRect().left)*300/c.getBoundingClientRect().width),tm=e=>{mv((e.touches[0].clientX-c.getBoundingClientRect().left)*300/c.getBoundingClientRect().width);e.preventDefault()};
-  const key=e=>{if(e.key=='ArrowLeft'){mv(S.px+pw/2-30);e.preventDefault()}if(e.key=='ArrowRight'){mv(S.px+pw/2+30);e.preventDefault()}};
-  c.addEventListener('mousemove',mm);c.addEventListener('touchmove',tm,{passive:false});window.addEventListener('keydown',key);
+  const mm=e=>{if(C.isPaused&&C.isPaused())return;const r=c.getBoundingClientRect();mv((e.clientX-r.left)*300/r.width)},tm=e=>{if(C.isPaused&&C.isPaused())return;const r=c.getBoundingClientRect();mv((e.touches[0].clientX-r.left)*300/r.width);e.preventDefault()};
+  const kd=e=>{if(e.key=='ArrowLeft'||e.key=='a'||e.key=='A'){keys.L=1;e.preventDefault()}if(e.key=='ArrowRight'||e.key=='d'||e.key=='D'){keys.R=1;e.preventDefault()}};
+  const ku=e=>{if(e.key=='ArrowLeft'||e.key=='a'||e.key=='A')keys.L=0;if(e.key=='ArrowRight'||e.key=='d'||e.key=='D')keys.R=0};
+  c.addEventListener('mousemove',mm);c.addEventListener('touchmove',tm,{passive:false});window.addEventListener('keydown',kd);window.addEventListener('keyup',ku);
   const draw=()=>{const g=x.createLinearGradient(0,0,0,360);g.addColorStop(0,'#1a0f3d');g.addColorStop(1,'#05030f');x.fillStyle=g;x.fillRect(0,0,300,360);
    S.b.forEach(b=>{if(b.a){x.fillStyle=`hsl(${b.r*50+b.x/4},80%,58%)`;x.beginPath();x.roundRect(b.x,b.y,34.5,15,3);x.fill()}});
    x.fillStyle='#8b6bff';x.beginPath();x.roundRect(S.px,345,pw,8,4);x.fill();
    x.shadowColor='#fff';x.shadowBlur=12;x.fillStyle='#fff';x.beginPath();x.arc(S.bx,S.by,5,0,7);x.fill();x.shadowBlur=0};
   const t=setInterval(()=>{
+   if(keys.L)S.px=Math.max(0,S.px-6);if(keys.R)S.px=Math.min(300-pw,S.px+6);
    S.bx+=S.vx;S.by+=S.vy;
-   if(S.bx<5||S.bx>295)S.vx*=-1;if(S.by<5)S.vy=Math.abs(S.vy);
-   if(S.by>=336&&S.by<=349&&S.bx>S.px-4&&S.bx<S.px+pw+4&&S.vy>0){S.vy=-Math.abs(S.vy);S.vx=((S.bx-(S.px+pw/2))/(pw/2))*sp*.9}
-   let h=0;S.b.forEach(b=>{if(b.a&&S.bx>b.x&&S.bx<b.x+34.5&&S.by>b.y&&S.by<b.y+15){b.a=0;if(!h){S.vy*=-1;h=1}S.sc+=10;setSc(S.sc)}});
-   if(S.by>370){clearInterval(t);onEnd(S.sc);return}
-   if(S.b.every(b=>!b.a)){clearInterval(t);onEnd(S.sc+50);return}
+   if(S.bx<5){S.bx=5;S.vx=Math.abs(S.vx)}else if(S.bx>295){S.bx=295;S.vx=-Math.abs(S.vx)}
+   if(S.by<5){S.by=5;S.vy=Math.abs(S.vy)}
+   if(S.by>=336&&S.by<=350&&S.bx+5>S.px&&S.bx-5<S.px+pw&&S.vy>0){S.vy=-Math.abs(S.vy);let nv=((S.bx-(S.px+pw/2))/(pw/2))*sp*.9;if(Math.abs(nv)<.6)nv=nv<0?-.6:.6;S.vx=nv;SFX.move()}
+   let h=0;S.b.forEach(b=>{if(b.a&&S.bx+5>b.x&&S.bx-5<b.x+34.5&&S.by+5>b.y&&S.by-5<b.y+15){b.a=0;if(!h){const ox=Math.min(S.bx+5-b.x,b.x+34.5-(S.bx-5)),oy=Math.min(S.by+5-b.y,b.y+15-(S.by-5));if(ox<oy)S.vx*=-1;else S.vy*=-1;h=1}S.sc+=10;setSc(S.sc);SFX.eat()}});
+   if(S.by>370){clearInterval(t);SFX.kill();onEnd(S.sc);return}
+   if(S.b.every(b=>!b.a)){clearInterval(t);WON.v=true;onEnd(S.sc+50);return}
    draw()},16);
-  draw();return()=>{clearInterval(t);c.removeEventListener('mousemove',mm);c.removeEventListener('touchmove',tm);window.removeEventListener('keydown',key)}},[]);
- return html`<div class="center"><p>Score: <b>${sc}</b> · move the paddle with mouse/touch or ◀ ▶</p><canvas ref=${cv} width="300" height="360"></canvas></div>`;
+  draw();return()=>{clearInterval(t);c.removeEventListener('mousemove',mm);c.removeEventListener('touchmove',tm);window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku)}},[]);
+ return html`<div class="center"><p>Score: <b>${sc}</b> · move the paddle with mouse, touch or ◀ ▶</p><canvas ref=${cv} width="300" height="360"></canvas></div>`;
 }
 
 function Aim({lv,onEnd}){
- const Z={easy:64,medium:46,hard:32}[lv],D={easy:1400,medium:1000,hard:750}[lv];
- const[p,setP]=useState(null),[sc,setSc]=useState(0),[t,setT]=useState(30),r=useRef(0);
- const spawn=()=>setP({x:Math.random()*(300-Z),y:Math.random()*(300-Z),k:Math.random()});
- useEffect(()=>{spawn();const m=setInterval(spawn,D),c=setInterval(()=>setT(x=>x-1),1000);return()=>{clearInterval(m);clearInterval(c)}},[]);
- useEffect(()=>{if(t==0)onEnd(r.current)},[t]);
- const hit=()=>{r.current+=10;setSc(r.current);spawn()};
+ const C=React.useContext(GC),Z={easy:64,medium:46,hard:32}[lv],D={easy:1400,medium:1000,hard:750}[lv];
+ const[p,setP]=useState(null),[sc,setSc]=useState(0),[t,setT]=useState(30),r=useRef(0),rem=useRef(D);
+ useEffect(()=>{C.sc&&C.sc(sc)},[sc]);useEffect(()=>{C.tm&&C.tm(t)},[t]);
+ const spawn=()=>{rem.current=D;setP({x:Math.random()*(300-Z),y:Math.random()*(300-Z),k:Math.random()})};
+ useEffect(()=>{spawn();const m=setInterval(()=>{rem.current-=50;if(rem.current<=0)spawn()},50),c=setInterval(()=>setT(x=>x>0?x-1:0),1000);return()=>{clearInterval(m);clearInterval(c)}},[]);
+ useEffect(()=>{if(t<=0)onEnd(r.current)},[t]);
+ const hit=e=>{e.stopPropagation();if(C.isPaused&&C.isPaused())return;r.current+=10;setSc(r.current);SFX.eat();spawn()};
  return html`<div class="center"><p>⏱ <b>${t}s</b> · Score: <b>${sc}</b></p>
- <div style=${{position:'relative',width:300,height:300,maxWidth:'100%',margin:'0 auto',background:'var(--board)',borderRadius:12,border:'1px solid var(--line)'}}>${p&&html`<button key=${p.k} class="tgt" style=${{left:p.x,top:p.y,width:Z,height:Z}} onClick=${hit}></button>`}</div></div>`;
+ <div style=${{position:'relative',width:300,height:300,maxWidth:'100%',margin:'0 auto',background:'var(--board)',borderRadius:12,border:'1px solid var(--line)'}}>${p&&html`<button key=${p.k} class="tgt" style=${{left:p.x,top:p.y,width:Z,height:Z}} onPointerDown=${hit}></button>`}</div></div>`;
 }
 Object.assign(ART,{
  g2048:S0('s14','#f59e0b','#7c2d12',`${[[2,'#eee4da','#776e65'],[4,'#ede0c8','#776e65'],[8,'#f2b179','#fff'],[16,'#f59563','#fff'],[32,'#f67c5f','#fff'],[2048,'#edc22e','#fff']].map((t,i)=>`<rect x='${22+(i%3)*58}' y='${10+(i/3|0)*48}' width='52' height='42' rx='6' fill='${t[1]}'/><text x='${48+(i%3)*58}' y='${38+(i/3|0)*48}' font-size='${t[0]>999?15:20}' font-weight='800' fill='${t[2]}' text-anchor='middle' font-family='system-ui,sans-serif'>${t[0]}</text>`).join('')}`),
@@ -722,85 +751,97 @@ Object.assign(ART,{
  c4:S0('s18','#0b1b4d','#02040d',`<rect x='20' y='8' width='160' height='96' rx='10' fill='#1d4ed8'/>${[...'..........r.....ryr..ryryyrr'].slice(0,28).map((c,i)=>`<circle cx='${34+(i%7)*22}' cy='${22+(i/7|0)*22}' r='9' fill='${c==='r'?'#ef4444':c==='y'?'#facc15':'#02040d'}'/>`).join('')}`)});
 
 function G2048({lv,onEnd}){
- const N=lv==='easy'?5:4,P4=lv==='hard'?.3:.1,T0=useRef(null),[,f]=useState(0);
+ const C=React.useContext(GC),N=lv==='easy'?5:4,P4=lv==='hard'?.3:.1,T0=useRef(null),tm=useRef(0),[won2k,setWon2k]=useState(false),[,f]=useState(0);
  const add=b=>{const e=[];b.forEach((v,i)=>v||e.push(i));if(e.length)b[e[Math.random()*e.length|0]]=Math.random()<P4?4:2;return b};
- const S=useRef(null);if(!S.current)S.current={b:add(add(Array(N*N).fill(0))),sc:0};
- const mv=d=>{const s=S.current,b=s.b,nb=Array(N*N).fill(0);let gain=0;
+ const S=useRef(null);if(!S.current)S.current={b:add(add(Array(N*N).fill(0))),sc:0,over:false};
+ useEffect(()=>{C.sc&&C.sc(S.current.sc);return()=>clearTimeout(tm.current)},[]);
+ const mv=d=>{if((C.isPaused&&C.isPaused())||S.current.over)return;const s=S.current,b=s.b,nb=Array(N*N).fill(0);let gain=0;
   for(let r=0;r<N;r++){const line=[];for(let c=0;c<N;c++)line.push(b[d<2?r*N+c:c*N+r]);if(d==1||d==3)line.reverse();
    const t=line.filter(Boolean),o=[];for(let k=0;k<t.length;k++){if(t[k]==t[k+1]){o.push(t[k]*2);gain+=t[k]*2;k++}else o.push(t[k])}
    while(o.length<N)o.push(0);if(d==1||d==3)o.reverse();for(let c=0;c<N;c++)nb[d<2?r*N+c:c*N+r]=o[c]}
-  if(nb.some((v,i)=>v!==b[i])){add(nb);s.b=nb;s.sc+=gain;f(x=>x+1);
-   if(!nb.includes(0)&&!nb.some((v,i)=>(i%N<N-1&&v==nb[i+1])||(i+N<N*N&&v==nb[i+N])))setTimeout(()=>onEnd(Math.floor(s.sc/10)),700)}};
- useEffect(()=>{const key=e=>{const d={ArrowLeft:0,ArrowRight:1,ArrowUp:2,ArrowDown:3}[e.key];if(d!==undefined){mv(d);e.preventDefault()}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[]);
- const sw=e=>{const t=e.changedTouches[0],[x0,y0]=T0.current||[0,0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;Math.abs(dx)>Math.abs(dy)?mv(dx>0?1:0):mv(dy>0?3:2)};
+  if(nb.some((v,i)=>v!==b[i])){add(nb);s.b=nb;s.sc+=gain;C.sc&&C.sc(s.sc);if(nb.some(v=>v>=2048)){WON.v=true;setWon2k(true)}f(x=>x+1);
+   if(!nb.includes(0)&&!nb.some((v,i)=>(i%N<N-1&&v==nb[i+1])||(i+N<N*N&&v==nb[i+N]))){s.over=true;tm.current=setTimeout(()=>onEnd(Math.floor(s.sc/10)),700)}}};
+ useEffect(()=>{const key=e=>{if(C.isPaused&&C.isPaused())return;const k=e.key.length===1?e.key.toLowerCase():e.key,d={ArrowLeft:0,a:0,ArrowRight:1,d:1,ArrowUp:2,w:2,ArrowDown:3,s:3}[k];if(d!==undefined){mv(d);e.preventDefault()}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[]);
+ const sw=e=>{if(C.isPaused&&C.isPaused())return;const t=e.changedTouches[0],[x0,y0]=T0.current||[0,0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;Math.abs(dx)>Math.abs(dy)?mv(dx>0?1:0):mv(dy>0?3:2)};
  const col=v=>v?`hsl(${(Math.log2(v)*38+250)%360},65%,${Math.max(32,58-Math.log2(v)*2)}%)`:'rgba(255,255,255,.07)';
- return html`<div class="center"><p>Score: <b>${S.current.sc}</b> · swipe or use the arrow keys</p>
+ return html`<div class="center"><p>Score: <b>${S.current.sc}</b> · swipe or use arrow keys / WASD${won2k?' · 🎉 2048!':''}</p>
  <div class="cards" style=${{gridTemplateColumns:`repeat(${N},1fr)`,maxWidth:340,gap:6,touchAction:'none'}} onTouchStart=${e=>{T0.current=[e.touches[0].clientX,e.touches[0].clientY]}} onTouchEnd=${sw}>${S.current.b.map((v,i)=>html`<div key=${i} class="cl" style=${{background:col(v),fontSize:v>999?16:v>99?20:24,color:'#fff'}}>${v||''}</div>`)}</div>
  <div class="pad"><span></span><button onClick=${()=>mv(2)}>▲</button><span></span><button onClick=${()=>mv(0)}>◀</button><button onClick=${()=>mv(3)}>▼</button><button onClick=${()=>mv(1)}>▶</button></div></div>`;
 }
 
 const W5='about above actor adult after again agree alarm album alert alive angry apple arrow aside audio avoid award beach beard begin black blame blind block board brain bread brick bring brown build cable candy chair charm chase cheap check chess chest child clean clear climb clock cloud coach coast count crazy cream crowd dance dream drink drive earth eight email enjoy equal event every faith field fight final first flame flash floor focus force frame fresh front fruit funny ghost giant glass globe grace grand grape grass green group guard guess guide happy heart heavy honey horse hotel house human image juice knife laugh learn light lemon level lucky magic major march match media money month mouse movie music night noise ocean olive other paint panel paper party peace phone photo piano pilot pizza plane plant plate point power price pride queen quick quiet radio river robot round royal salad scale scene score sense shape share sharp sheep shirt shoes short sight skill sleep smart smile smoke snake solid sound space speed sport staff stage start state steel stone storm story sugar sweet table taste teach thank their there thing think three tiger title today tooth topic total touch tower track trade train trust truth uncle under union until upper urban usual value video virus visit voice watch water wheel where which while white whole woman world worry young youth'.split(' ').filter(w=>w.length==5);
 function Wordle({lv,onEnd}){
- const T={easy:8,medium:6,hard:5}[lv],[w]=useState(()=>W5[Math.random()*W5.length|0]),[gs,setGs]=useState([]),[cur,setCur]=useState('');
+ const C=React.useContext(GC),T={easy:8,medium:6,hard:5}[lv],[w]=useState(()=>W5[Math.random()*W5.length|0]),[gs,setGs]=useState([]),[cur,setCur]=useState(''),[hint,setHint]=useState(''),tm=useRef(0);
  const over=gs.length>=T||gs[gs.length-1]===w;
+ useEffect(()=>{C.sc&&C.sc(0);return()=>clearTimeout(tm.current)},[]);
  const score=g=>{const r=Array(5).fill(0),u={};[...w].forEach((c,i)=>{if(g[i]==c)r[i]=2;else u[c]=(u[c]||0)+1});[...g].forEach((c,i)=>{if(r[i]!=2&&u[c]>0){r[i]=1;u[c]--}});return r};
- const sub=()=>{if(cur.length<5)return;const n=[...gs,cur];setGs(n);setCur('');if(cur===w)setTimeout(()=>onEnd((T-n.length+1)*20),900);else if(n.length>=T)setTimeout(()=>onEnd(0),1800)};
- const type=k=>{if(over)return;if(k==='ENTER')sub();else if(k==='DEL')setCur(c=>c.slice(0,-1));else setCur(c=>c.length<5?c+k:c)};
- useEffect(()=>{const key=e=>{const k=e.key;if(k==='Enter')type('ENTER');else if(k==='Backspace')type('DEL');else if(/^[a-z]$/i.test(k))type(k.toLowerCase())};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[cur,gs]);
+ const sub=()=>{if(cur.length<5){setHint('Enter all 5 letters');return}setHint('');const n=[...gs,cur];setGs(n);setCur('');if(cur===w){WON.v=true;const pts=(T-n.length+1)*20;C.sc&&C.sc(pts);SFX.win();tm.current=setTimeout(()=>onEnd(pts),900)}else if(n.length>=T){tm.current=setTimeout(()=>onEnd(0),1800)}};
+ const type=k=>{if(over||(C.isPaused&&C.isPaused()))return;if(k==='ENTER')sub();else if(k==='DEL'){setHint('');setCur(c=>c.slice(0,-1))}else{setHint('');setCur(c=>c.length<5?c+k:c)}};
+ useEffect(()=>{const key=e=>{if(C.isPaused&&C.isPaused())return;const k=e.key;if(k==='Enter')type('ENTER');else if(k==='Backspace')type('DEL');else if(/^[a-z]$/i.test(k))type(k.toLowerCase())};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[cur,gs]);
  const stt={};gs.forEach(g=>score(g).forEach((v,i)=>{stt[g[i]]=Math.max(stt[g[i]]??-1,v)}));
  const CL=['#3a3a55','#c9a227','#22a55b'];
  return html`<div class="center"><p>Guess the 5-letter word · ${T} tries</p>
  ${[...Array(T)].map((_,r)=>{const g=gs[r],txt=g||(r===gs.length?cur.padEnd(5):'     '),sc=g?score(g):null;return html`<div key=${r} style=${{display:'grid',gridTemplateColumns:'repeat(5,1fr)',gap:5,maxWidth:260,margin:'5px auto'}}>${[...txt].map((ch,i)=>html`<div key=${i} class="cl" style=${{background:sc?CL[sc[i]]:'rgba(255,255,255,.08)',border:sc?0:'1px solid var(--line)',fontSize:24,color:'#fff'}}>${ch.trim().toUpperCase()}</div>`)}</div>`})}
+ ${hint&&html`<p class="mute" style=${{color:'#ffd166',margin:'6px 0'}}>${hint}</p>`}
  ${over&&gs[gs.length-1]!==w&&html`<p><b>The word was ${w.toUpperCase()}</b></p>`}
  <div style=${{marginTop:10}}>${[[...'qwertyuiop'],[...'asdfghjkl'],['ENTER',...'zxcvbnm','DEL']].map((row,i)=>html`<div key=${i} style=${{display:'flex',gap:4,justifyContent:'center',marginBottom:4}}>${row.map(k=>html`<button key=${k} style=${{padding:k.length>1?'10px 8px':'10px 0',minWidth:k.length>1?50:28,fontSize:13,background:stt[k]!==undefined?CL[stt[k]]:'',color:stt[k]!==undefined?'#fff':'',border:0}} onClick=${()=>type(k)}>${k.length>1?k:k.toUpperCase()}</button>`)}</div>`)}</div></div>`;
 }
 
 function Mines({lv,onEnd}){
- const[N,M]={easy:[8,10],medium:[10,18],hard:[12,34]}[lv],[g,setG]=useState(null),[flag,setFlag]=useState(false),[over,setOver]=useState(0);
+ const C=React.useContext(GC),[N,M]={easy:[8,10],medium:[10,18],hard:[12,34]}[lv],[g,setG]=useState(null),[flag,setFlag]=useState(false),[over,setOver]=useState(0),tm=useRef(0);
  const NC=['','#60a5fa','#4ade80','#f87171','#a78bfa','#fbbf24','#2dd4bf','#fff','#fff'];
+ useEffect(()=>{C.sc&&C.sc(0);return()=>clearTimeout(tm.current)},[]);
  const nb=i=>{const x=i%N,y=i/N|0,o=[];for(let dy=-1;dy<2;dy++)for(let dx=-1;dx<2;dx++){const X=x+dx,Y=y+dy;if((dx||dy)&&X>=0&&Y>=0&&X<N&&Y<N)o.push(Y*N+X)}return o};
- const click=i=>{if(over)return;let c=g;
-  if(!c){const m=new Set();while(m.size<M){const k=Math.random()*N*N|0;if(Math.abs(k%N-i%N)<2&&Math.abs((k/N|0)-(i/N|0))<2)continue;m.add(k)}c=Array.from({length:N*N},(_,k)=>({m:m.has(k),r:0,f:0,n:0}));c.forEach((x,k)=>x.n=nb(k).filter(j=>c[j].m).length)}
+ const click=(i,forceFlag)=>{if(over||(C.isPaused&&C.isPaused()))return;let c=g;
+  if(!c){if(forceFlag||flag)return;const m=new Set();while(m.size<M){const k=Math.random()*N*N|0;if(Math.abs(k%N-i%N)<2&&Math.abs((k/N|0)-(i/N|0))<2)continue;m.add(k)}c=Array.from({length:N*N},(_,k)=>({m:m.has(k),r:0,f:0,n:0}));c.forEach((x,k)=>x.n=nb(k).filter(j=>c[j].m).length)}
   else c=c.map(x=>({...x}));
-  if(flag){if(!c[i].r)c[i].f^=1;setG(c);return}
+  if(forceFlag||flag){if(!c[i].r)c[i].f^=1;setG(c);return}
   if(c[i].f||c[i].r){setG(c);return}
-  if(c[i].m){c.forEach(x=>{if(x.m)x.r=1});setG(c);setOver(1);const s=c.filter(x=>x.r&&!x.m).length;setTimeout(()=>onEnd(s),1200);return}
+  if(c[i].m){c.forEach(x=>{if(x.m)x.r=1});setG(c);setOver(1);SFX.kill();const s=c.filter(x=>x.r&&!x.m).length;tm.current=setTimeout(()=>onEnd(s),1200);return}
   const st=[i];while(st.length){const k=st.pop();if(c[k].r||c[k].f)continue;c[k].r=1;if(!c[k].n)nb(k).forEach(j=>{if(!c[j].r&&!c[j].m)st.push(j)})}
-  setG(c);const rev=c.filter(x=>x.r&&!x.m).length;if(rev===N*N-M){setOver(2);setTimeout(()=>onEnd(rev+100),1000)}};
+  setG(c);const rev=c.filter(x=>x.r&&!x.m).length;C.sc&&C.sc(rev);if(rev===N*N-M){WON.v=true;setOver(2);SFX.win();tm.current=setTimeout(()=>onEnd(rev+100),1000)}};
  const cells=g||Array.from({length:N*N},()=>({m:0,r:0,f:0,n:0}));
  return html`<div class="center"><p>Mines left: <b>${M-cells.filter(x=>x.f).length}</b> · <button class=${flag?'on':''} onClick=${()=>setFlag(!flag)}>${flag?'Flag mode: ON':'Flag mode: OFF'}</button></p>
- <div class="cards" style=${{gridTemplateColumns:`repeat(${N},1fr)`,maxWidth:360,gap:3}}>${cells.map((x,i)=>html`<button key=${i} class="cl" style=${{background:x.r?(x.m?'#ef4444':'rgba(255,255,255,.1)'):'var(--a)',fontSize:N>10?13:16,color:NC[x.n]||'#fff',border:0}} onClick=${()=>click(i)}>${x.r?(x.m?'💣':x.n||''):x.f?'🚩':''}</button>`)}</div>
- <p class="mute">${over==2?'Field cleared!':'Tap to reveal. Turn on flag mode to mark mines.'}</p></div>`;
+ <div class="cards" style=${{gridTemplateColumns:`repeat(${N},1fr)`,maxWidth:360,gap:3}}>${cells.map((x,i)=>html`<button key=${i} class="cl" style=${{background:x.r?(x.m?'#ef4444':'rgba(255,255,255,.1)'):'var(--a)',fontSize:N>10?13:16,color:NC[x.n]||'#fff',border:0}} onClick=${()=>click(i,false)} onContextMenu=${e=>{e.preventDefault();click(i,true)}}>${x.r?(x.m?'💣':x.n||''):x.f?'🚩':''}</button>`)}</div>
+ <p class="mute">${over==2?'Field cleared!':'Tap to reveal · right-click or use Flag mode to mark mines.'}</p></div>`;
 }
 
 function Tetris({lv,onEnd}){
- const cv=useRef(),act=useRef({}),[sc,setSc]=useState(0);
+ const C=React.useContext(GC),cv=useRef(),nxv=useRef(),act=useRef({}),[sc,setSc]=useState(0);
+ useEffect(()=>{C.sc&&C.sc(sc)},[sc]);
  const SH=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[0,1,1],[1,1,0]],[[1,1,0],[0,1,1]]],CO=['#22d3ee','#facc15','#a855f7','#3b82f6','#f97316','#22c55e','#ef4444'];
  useEffect(()=>{
-  const S={b:Array.from({length:20},()=>Array(10).fill(0)),p:null,x:0,y:0,sc:0,over:false},x=cv.current.getContext('2d');
+  const S={b:Array.from({length:20},()=>Array(10).fill(0)),p:null,np:Math.random()*7|0,x:0,y:0,sc:0,over:false},x=cv.current.getContext('2d'),nx=nxv.current?.getContext('2d');let endT=0;
   const hit=(m,px,py)=>m.some((r,j)=>r.some((v,i)=>v&&(px+i<0||px+i>9||py+j>19||(py+j>=0&&S.b[py+j][px+i]))));
-  const nw=()=>{const k=Math.random()*7|0;S.p={m:SH[k],c:k+1};S.x=(10-S.p.m[0].length)/2|0;S.y=0;if(hit(S.p.m,S.x,S.y))S.over=true};
+  const drawNext=()=>{if(!nx)return;nx.fillStyle='#0b1020';nx.fillRect(0,0,64,48);const m=SH[S.np],c=CO[S.np],ox=(64-m[0].length*12)/2,oy=(48-m.length*12)/2;nx.fillStyle=c;m.forEach((r,j)=>r.forEach((v,i)=>{if(v)nx.fillRect(ox+i*12+1,oy+j*12+1,10,10)}))};
+  const nw=()=>{const k=S.np;S.np=Math.random()*7|0;S.p={m:SH[k],c:k+1};S.x=(10-S.p.m[0].length)/2|0;S.y=0;drawNext();if(hit(S.p.m,S.x,S.y)){S.over=true;SFX.kill();endT=setTimeout(()=>onEnd(S.sc),450)}};
   const draw=()=>{x.fillStyle='#0b1020';x.fillRect(0,0,200,400);
    S.b.forEach((r,j)=>r.forEach((v,i)=>{x.fillStyle=v?CO[v-1]:'rgba(255,255,255,.04)';x.fillRect(i*20+1,j*20+1,18,18)}));
-   if(S.p){x.fillStyle=CO[S.p.c-1];S.p.m.forEach((r,j)=>r.forEach((v,i)=>{if(v)x.fillRect((S.x+i)*20+1,(S.y+j)*20+1,18,18)}))}};
-  const lock=()=>{S.p.m.forEach((r,j)=>r.forEach((v,i)=>{if(v&&S.y+j>=0)S.b[S.y+j][S.x+i]=S.p.c}));let n=0;S.b=S.b.filter(r=>{if(r.every(Boolean)){n++;return false}return true});while(S.b.length<20)S.b.unshift(Array(10).fill(0));if(n){S.sc+=[0,10,30,50,80][n];setSc(S.sc)}nw()};
+   if(S.p&&!S.over){let gy=S.y;while(!hit(S.p.m,S.x,gy+1))gy++;if(gy>S.y){x.strokeStyle=CO[S.p.c-1];x.globalAlpha=.35;S.p.m.forEach((r,j)=>r.forEach((v,i)=>{if(v)x.strokeRect((S.x+i)*20+2,(gy+j)*20+2,16,16)}));x.globalAlpha=1}
+    x.fillStyle=CO[S.p.c-1];S.p.m.forEach((r,j)=>r.forEach((v,i)=>{if(v)x.fillRect((S.x+i)*20+1,(S.y+j)*20+1,18,18)}))}};
+  const lock=()=>{S.p.m.forEach((r,j)=>r.forEach((v,i)=>{if(v&&S.y+j>=0)S.b[S.y+j][S.x+i]=S.p.c}));let n=0;S.b=S.b.filter(r=>{if(r.every(Boolean)){n++;return false}return true});while(S.b.length<20)S.b.unshift(Array(10).fill(0));if(n){S.sc+=[0,10,30,50,80][n];setSc(S.sc);SFX.eat()}else SFX.move();nw()};
   const down=()=>{if(S.over)return;if(!hit(S.p.m,S.x,S.y+1))S.y++;else lock()};
   const rot=m=>m[0].map((_,i)=>m.map(r=>r[i]).reverse());
-  act.current={move:d=>{if(!S.over&&!hit(S.p.m,S.x+d,S.y))S.x+=d;draw()},turn:()=>{const m=rot(S.p.m);for(const k of[0,-1,1,-2,2])if(!hit(m,S.x+k,S.y)){S.p.m=m;S.x+=k;break}draw()},down:()=>{down();draw()},drop:()=>{if(!S.over){while(!hit(S.p.m,S.x,S.y+1))S.y++;lock()}draw()}};
+  act.current={move:d=>{if(!S.over&&!hit(S.p.m,S.x+d,S.y))S.x+=d;draw()},turn:()=>{if(S.over)return;const m=rot(S.p.m);for(const k of[0,-1,1,-2,2])if(!hit(m,S.x+k,S.y)){S.p.m=m;S.x+=k;break}draw()},down:()=>{down();draw()},drop:()=>{if(!S.over){while(!hit(S.p.m,S.x,S.y+1))S.y++;lock()}draw()}};
   nw();draw();
-  const t=setInterval(()=>{if(S.over){clearInterval(t);onEnd(S.sc);return}down();draw()},{easy:700,medium:450,hard:250}[lv]);
-  const key=e=>{const k=e.key,a=act.current;if(k=='ArrowLeft')a.move(-1);else if(k=='ArrowRight')a.move(1);else if(k=='ArrowUp')a.turn();else if(k=='ArrowDown')a.down();else if(k==' ')a.drop();else return;e.preventDefault()};
-  window.addEventListener('keydown',key);return()=>{clearInterval(t);window.removeEventListener('keydown',key)}},[]);
- const A=(n,...a)=>()=>act.current[n]&&act.current[n](...a);
- return html`<div class="center"><p>Score: <b>${sc}</b> · ◀ ▶ move · ▲ rotate · ▼ soft drop · Space hard drop</p><canvas ref=${cv} width="200" height="400" style=${{maxHeight:'55vh',width:'auto'}}></canvas>
+  const t=setInterval(()=>{if(S.over){clearInterval(t);return}down();draw()},{easy:700,medium:450,hard:250}[lv]);
+  const key=e=>{if(C.isPaused&&C.isPaused())return;const k=e.key,a=act.current;if(k=='ArrowLeft')a.move(-1);else if(k=='ArrowRight')a.move(1);else if(k=='ArrowUp')a.turn();else if(k=='ArrowDown')a.down();else if(k==' ')a.drop();else return;e.preventDefault()};
+  window.addEventListener('keydown',key);return()=>{clearInterval(t);clearTimeout(endT);window.removeEventListener('keydown',key)}},[]);
+ const A=(n,...a)=>()=>{if(!(C.isPaused&&C.isPaused()))act.current[n]&&act.current[n](...a)};
+ return html`<div class="center"><div style=${{display:'flex',alignItems:'center',justifyContent:'center',gap:12,marginBottom:6}}><span>Score: <b>${sc}</b></span><span class="mute">Next:</span><canvas ref=${nxv} width="64" height="48" style=${{borderRadius:8,border:'1px solid var(--line)'}}></canvas></div>
+ <canvas ref=${cv} width="200" height="400" style=${{maxHeight:'52vh',width:'auto'}}></canvas>
  <div class="pad"><button onClick=${A('move',-1)}>◀</button><button onClick=${A('turn')}>⟳</button><button onClick=${A('move',1)}>▶</button><button onClick=${A('down')}>▼</button><button onClick=${A('drop')}>⤓</button></div></div>`;
 }
 
 function Connect4({lv,onEnd}){
- const R=6,C=7,[b,setB]=useState(Array(R*C).fill(0)),[msg,setMsg]=useState(''),[rd,setRd]=useState(1),[sc,setSc]=useState(0),lock=useRef(false),S=useRef(0);
+ const C_CTX=React.useContext(GC),R=6,C=7,[b,setB]=useState(Array(R*C).fill(0)),[msg,setMsg]=useState(''),[rd,setRd]=useState(1),[sc,setSc]=useState(0),lock=useRef(false),S=useRef(0),W=useRef(0),tms=useRef([]);
+ const later=(fn,ms)=>{const id=setTimeout(fn,ms);tms.current.push(id);return id};
+ useEffect(()=>{C_CTX.sc&&C_CTX.sc(sc)},[sc]);
+ useEffect(()=>()=>tms.current.forEach(clearTimeout),[]);
  const drop=(b,c,p)=>{for(let r=R-1;r>=0;r--)if(!b[r*C+c]){const n=[...b];n[r*C+c]=p;return n}return null};
  const win=(b,p)=>{for(let r=0;r<R;r++)for(let c=0;c<C;c++)for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]]){let k=0;for(;k<4;k++){const rr=r+dr*k,cc=c+dc*k;if(rr<0||rr>=R||cc<0||cc>=C||b[rr*C+cc]!==p)break}if(k==4)return true}return false};
- const mm=(b,d,p,al,be)=>{if(win(b,2))return 1000+d;if(win(b,1))return -1000-d;const cols=[3,2,4,1,5,0,6].filter(c=>!b[c]);if(!cols.length||!d)return 0;
+ const heur=b=>{let s=0;for(let r=0;r<R;r++)if(b[r*C+3]===2)s+=3;else if(b[r*C+3]===1)s-=3;for(let r=0;r<R;r++)for(let c=0;c<C;c++)for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]]){let c1=0,c2=0,ce=0;for(let k=0;k<4;k++){const rr=r+dr*k,cc=c+dc*k;if(rr<0||rr>=R||cc<0||cc>=C){ce=-1;break}const v=b[rr*C+cc];if(v===2)c2++;else if(v===1)c1++;else ce++}if(ce>=0){if(c2===3&&ce===1)s+=10;else if(c2===2&&ce===2)s+=2;if(c1===3&&ce===1)s-=8}}return s};
+ const mm=(b,d,p,al,be)=>{if(win(b,2))return 1000+d;if(win(b,1))return -1000-d;const cols=[3,2,4,1,5,0,6].filter(c=>!b[c]);if(!cols.length)return 0;if(!d)return heur(b);
   let best=p==2?-1e9:1e9;for(const c of cols){const s=mm(drop(b,c,p),d-1,p==2?1:2,al,be);if(p==2){best=Math.max(best,s);al=Math.max(al,s)}else{best=Math.min(best,s);be=Math.min(be,s)}if(be<=al)break}return best};
  const cpu=b=>{const cols=[3,2,4,1,5,0,6].filter(c=>!b[c]);
   if(lv==='easy')return cols[Math.random()*cols.length|0];
@@ -808,10 +849,10 @@ function Connect4({lv,onEnd}){
   for(const c of cols)if(win(drop(b,c,1),1))return c;
   if(lv==='medium')return cols[Math.random()*Math.min(3,cols.length)|0];
   let bc=cols[0],bs=-1e9;for(const c of cols){const s=mm(drop(b,c,2),3,1,-1e9,1e9);if(s>bs){bs=s;bc=c}}return bc};
- const end=res=>{lock.current=true;S.current+=res==1?30:res==0?10:0;setSc(S.current);setMsg(res==1?'You win this round!':res==0?'Draw':'CPU wins this round');
-  setTimeout(()=>{if(rd>=3){onEnd(S.current);return}setRd(rd+1);setB(Array(R*C).fill(0));setMsg('');lock.current=false},1100)};
- const play=c=>{if(lock.current||b[c])return;let n=drop(b,c,1);if(win(n,1)){setB(n);return end(1)}if(n.every(Boolean)){setB(n);return end(0)}
-  n=drop(n,cpu(n),2);setB(n);if(win(n,2))return end(2);if(n.every(Boolean))end(0)};
+ const end=res=>{lock.current=true;if(res===1)W.current++;S.current+=res==1?30:res==0?10:0;setSc(S.current);setMsg(res==1?'You win this round!':res==0?'Draw':'CPU wins this round');
+  later(()=>{if(rd>=3){if(W.current>=2||S.current>=60)WON.v=true;onEnd(S.current);return}setRd(rd+1);setB(Array(R*C).fill(0));setMsg('');lock.current=false},1100)};
+ const play=c=>{if((C_CTX.isPaused&&C_CTX.isPaused())||lock.current||b[c])return;let n=drop(b,c,1);setB(n);SFX.move();if(win(n,1))return end(1);if(n.every(Boolean))return end(0);
+  lock.current=true;later(()=>{const n2=drop(n,cpu(n),2);setB(n2);SFX.move();if(win(n2,2))return end(2);if(n2.every(Boolean))return end(0);lock.current=false},250)};
  return html`<div class="center"><p>Round <b>${rd}/3</b> · Score: <b>${sc}</b> · You are red</p>
  <div class="cards" style=${{gridTemplateColumns:'repeat(7,1fr)',maxWidth:340,gap:5,background:'#1d4ed8',padding:8,borderRadius:14}}>${b.map((v,i)=>html`<button key=${i} class="c4" style=${{background:v==1?'#ef4444':v==2?'#facc15':'#0b1020'}} onClick=${()=>play(i%C)}></button>`)}</div><p><b>${msg}</b></p></div>`;
 }
@@ -871,9 +912,9 @@ function LudoPlay({cfg,lv,onEnd}){
   if(!extra){n.ti=(s.ti+1)%P.length;n.sixes=0}else if(r!==6)n.sixes=0;
   n.msg=cap?'Cut! Roll again':r===6?'Six! Roll again':np===56?'Reached home! Roll again':'';
   setSt(n);if(fx.length)later(()=>setSt(x=>({...x,fx:x.fx.filter(f=>!fx.includes(f))})),900)};
- const doMove=i=>{const s=S.current;if(s.phase!=='move'||s.over)return;const cc=P[s.ti].c,r=s.dice,p0=s.t[cc][i],steps=p0===-1?1:r;setSt({...s,phase:'moving'});let k=0;
+ const doMove=i=>{const s=S.current;if((C.isPaused&&C.isPaused())||s.phase!=='move'||s.over)return;const cc=P[s.ti].c,r=s.dice,p0=s.t[cc][i],steps=p0===-1?1:r;setSt({...s,phase:'moving'});let k=0;
   const stp=()=>{k++;SFX.move();setSt(x=>{const t=x.t.map(a=>[...a]);t[cc][i]=p0===-1?0:p0+k;return{...x,t}});if(k<steps)later(stp,180);else later(()=>land(cc,i,r),240)};stp()};
- const roll=()=>{const s=S.current;if(s.phase!=='roll'||s.over||s.rolling)return;const r=1+Math.random()*6|0;SFX.dice();setSt({...s,rolling:true,msg:''});
+ const roll=()=>{const s=S.current;if((C.isPaused&&C.isPaused())||s.phase!=='roll'||s.over||s.rolling)return;const r=1+Math.random()*6|0;SFX.dice();setSt({...s,rolling:true,msg:''});
   later(()=>{const s2=S.current,sixes=r===6?s2.sixes+1:0;
    if(r===6&&sixes>=3){setSt({...s2,dice:r,rolling:false,phase:'none',msg:'Three sixes in a row! Turn lost'});later(next,1100);return}
    const m=mov({...s2,dice:r},r);
@@ -885,6 +926,7 @@ function LudoPlay({cfg,lv,onEnd}){
   if(st.phase==='move'){const m=mov(S.current,S.current.dice);if(m.length>1)later(()=>{const s=S.current,ms=mov(s,s.dice),cc=P[s.ti].c;let b=ms[0],bs=-1e9;
    ms.forEach(i=>{let v;if(lv==='easy')v=Math.random();else{const p0=s.t[cc][i],np=p0===-1?0:p0+s.dice;let cap=0;if(np<=50&&!LSAFE.has(labs(cc,np)))P.forEach(q=>{if(q.c!==cc)s.t[q.c].forEach(p=>{if(p>=0&&p<=50&&labs(q.c,p)===labs(cc,np))cap++})});v=cap*12+(np===56?9:0)+(p0===-1?7:0)+(np<=50&&LSAFE.has(labs(cc,np))?2:0)+np/12}if(v>bs){bs=v;b=i}});doMove(b)},900)}
  },[st.ti,st.phase,st.rolling,st.over]);
+ useEffect(()=>{const key=e=>{if(C.isPaused&&C.isPaused())return;if((e.key===' '||e.key==='Enter')&&!cur.cpu&&S.current.phase==='roll'&&!S.current.rolling&&!S.current.over){roll();e.preventDefault()}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[st.ti]);
  const human=!cur.cpu,canRoll=st.phase==='roll'&&human&&!st.over&&!st.rolling,mvIdx=st.phase==='move'&&human?mov(st,st.dice):[];
  return html`<div class="lwrap">
   <div class="lturn" style=${{borderColor:LCOLS[c],boxShadow:'0 0 20px '+LCOLS[c]}}><span class="ldot" style=${{background:LCOLS[c]}}></span><b>${cur.name}'s Turn - ${LNAMES[c]}</b></div>
@@ -895,12 +937,12 @@ function LudoPlay({cfg,lv,onEnd}){
 function Ludo({lv,onEnd}){
  const C=React.useContext(GC),n0=(C.name||'Player').split(' ')[0],nm=n0.charAt(0).toUpperCase()+n0.slice(1).toLowerCase();
  const[stage,setStage]=useState('mode'),[mode,setMode]=useState('cpu'),[col,setCol]=useState(0),[cfg,setCfg]=useState(null),[cl,setCl]=useState(lv);
- const parts=()=>{const n=mode==='3p'?3:2;return[col,(col+1)%4,(col+3)%4].slice(0,n).map((c,k)=>({c,name:k===0?nm:mode==='cpu'?'Computer':'Player '+(k+1),cpu:mode==='cpu'&&k===1}))};
+ const parts=()=>{const arr=mode==='3p'?[col,(col+1)%4,(col+2)%4]:[col,(col+2)%4];return arr.map((c,k)=>({c,name:k===0?nm:mode==='cpu'?'Computer':'Player '+(k+1),cpu:mode==='cpu'&&k===1}))};
  if(stage==='play'&&cfg)return html`<${LudoPlay} cfg=${cfg} lv=${cl} onEnd=${onEnd}/>`;
  if(stage==='mode')return html`<div class="lsel"><h2>Ludo Star</h2><p class="mute">Choose a game mode</p>
-  <button class="lopt" onClick=${()=>{setMode('2p');setStage('color')}}><b>2 Players - vs Friend</b><span>Same phone · Player 1 = Red, Player 2 = Green</span></button>
-  <button class="lopt" onClick=${()=>{setMode('3p');setStage('color')}}><b>3 Players - vs Friends</b><span>Red + Green + Yellow</span></button>
-  <button class="lopt" onClick=${()=>{setMode('cpu');setStage('color')}}><b>vs Computer</b><span>1 Player vs CPU · You = Red, CPU = Green</span></button></div>`;
+  <button class="lopt" onClick=${()=>{setMode('2p');setStage('color')}}><b>2 Players - vs Friend</b><span>Same device · opposite corners · pick your color next</span></button>
+  <button class="lopt" onClick=${()=>{setMode('3p');setStage('color')}}><b>3 Players - vs Friends</b><span>Same device · 3 colors · pick your color next</span></button>
+  <button class="lopt" onClick=${()=>{setMode('cpu');setStage('color')}}><b>vs Computer</b><span>1 Player vs CPU · pick your color & difficulty next</span></button></div>`;
  const pr=parts();
  return html`<div class="lsel"><h2>Choose Your Color</h2><div class="lcols">${[0,1,3,2].map(c=>html`<button key=${c} class=${'lcol'+(col===c?' on':'')} style=${{background:LCOLS[c]}} aria-label=${LNAMES[c]} onClick=${()=>setCol(c)}><span>${LNAMES[c]}</span></button>`)}</div>
   <div class="lprev">${pr.map((q,k)=>html`<div key=${k}><span class="ldot" style=${{background:LCOLS[q.c]}}></span>${k===0?'You':q.name} <b>${LNAMES[q.c]}</b>${q.cpu?' (CPU)':''}</div>`)}</div>
@@ -912,14 +954,14 @@ function Fruit({lv,onEnd}){
  const cv=useRef(),[sc,setSc]=useState(0),[lv3,setLv3]=useState(3),C=React.useContext(GC);
  useEffect(()=>{C.sc&&C.sc(sc)},[sc]);
  useEffect(()=>{
-  const c=cv.current,x=c.getContext('2d'),W=300,H=400,E=['🍉','🍊','🍎','🍋','🍇','🍓','🍍','🥝'],cf={easy:{g:.14,sp:1100,b:0},medium:{g:.16,sp:850,b:.12},hard:{g:.2,sp:650,b:.22}}[lv];
+  const c=cv.current,x=c.getContext('2d'),W=300,H=400,E=['🍉','🍊','🍎','🍋','🍇','🍓','🍍','🥝'],cf={easy:{g:.14,sp:1100,b:0},medium:{g:.16,sp:850,b:.12},hard:{g:.2,sp:680,b:.22}}[lv];
   const S={sc:0,lives:3,F:[],H:[],P:[],tr:[],last:0,t:0,flash:0,bomb:false};let down=false,prev=null;
-  const spawn=()=>{const n=1+(Math.random()*(lv==='easy'?2:3)|0);for(let k=0;k<n;k++){const b=Math.random()<cf.b;S.F.push({x:50+Math.random()*200,y:H+30,vx:(Math.random()-.5)*4.4,vy:-(9.2+Math.random()*1.6),e:b?'💣':E[Math.random()*E.length|0],b,r:24,rot:0,vr:(Math.random()-.5)*.2})}};
+  const spawn=()=>{const n=1+(Math.random()*(lv==='easy'?2:3)|0);for(let k=0;k<n;k++){const b=Math.random()<cf.b,sx=48+Math.random()*(W-96),peak=270+Math.random()*95,vy=-Math.sqrt(2*cf.g*peak),vx=(sx<W/2?1:-1)*(0.4+Math.random()*1.8)+(Math.random()-.5)*.8;S.F.push({x:sx,y:H+28,vx,vy,e:b?'💣':E[Math.random()*E.length|0],b,r:24,rot:0,vr:(Math.random()-.5)*.2})}};
   const pt=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}};
   const dseg=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;let t=l?((p.x-a.x)*dx+(p.y-a.y)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))};
-  const slice=(a,b)=>{S.F.forEach(f=>{if(f.dead||S.bomb)return;if(dseg(f,a,b)<f.r+4){f.dead=true;if(f.b){S.bomb=true;S.flash=14;return}S.sc+=10;setSc(S.sc);S.H.push({x:f.x,y:f.y,vx:-2,vy:f.vy*.3,e:f.e,s:0,rot:0,vr:-.1},{x:f.x,y:f.y,vx:2,vy:f.vy*.3,e:f.e,s:1,rot:0,vr:.1});for(let i=0;i<10;i++)S.P.push({x:f.x,y:f.y,vx:(Math.random()-.5)*6,vy:(Math.random()-.5)*6,l:20})}})};
-  const dn=e=>{down=true;prev=pt(e);S.tr=[prev];c.setPointerCapture&&c.setPointerCapture(e.pointerId)};
-  const mv=e=>{if(!down)return;const p=pt(e);slice(prev,p);prev=p;S.tr.push(p);if(S.tr.length>9)S.tr.shift()};
+  const slice=(a,b)=>{S.F.forEach(f=>{if(f.dead||S.bomb)return;if(dseg(f,a,b)<f.r+4){f.dead=true;if(f.b){S.bomb=true;S.flash=14;SFX.kill();return}S.sc+=10;setSc(S.sc);SFX.eat();S.H.push({x:f.x,y:f.y,vx:-2,vy:f.vy*.3,e:f.e,s:0,rot:0,vr:-.1},{x:f.x,y:f.y,vx:2,vy:f.vy*.3,e:f.e,s:1,rot:0,vr:.1});for(let i=0;i<10;i++)S.P.push({x:f.x,y:f.y,vx:(Math.random()-.5)*6,vy:(Math.random()-.5)*6,l:20})}})};
+  const dn=e=>{if(C.isPaused&&C.isPaused())return;down=true;prev=pt(e);S.tr=[prev];c.setPointerCapture&&c.setPointerCapture(e.pointerId)};
+  const mv=e=>{if(!down||(C.isPaused&&C.isPaused()))return;const p=pt(e);slice(prev,p);prev=p;S.tr.push(p);if(S.tr.length>9)S.tr.shift()};
   const up=()=>{down=false;S.tr=[]};
   const emo=(e,r,fn)=>{x.save();fn();x.font='44px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,0,0);x.restore()};
   const draw=()=>{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1b1040');g.addColorStop(1,'#0a0a1c');x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -929,7 +971,7 @@ function Fruit({lv,onEnd}){
    if(S.tr.length>1){x.strokeStyle='#fff';x.lineWidth=4;x.lineCap='round';x.shadowColor='#a855f7';x.shadowBlur=12;x.beginPath();S.tr.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.stroke();x.shadowBlur=0}
    if(S.flash>0){x.fillStyle='rgba(255,255,255,'+S.flash/14+')';x.fillRect(0,0,W,H)}};
   const t=setInterval(()=>{S.t+=16;const gap=cf.sp*(1-Math.min(.4,S.t/80000));if(S.t-S.last>gap){S.last=S.t;spawn()}
-   S.F.forEach(f=>{f.x+=f.vx;f.y+=f.vy;f.vy+=cf.g;f.rot+=f.vr;if(!f.dead&&f.y>H+30&&f.vy>0){f.dead=true;if(!f.b){S.lives--;setLv3(S.lives)}}});S.F=S.F.filter(f=>!f.dead);
+   S.F.forEach(f=>{f.x+=f.vx;f.y+=f.vy;f.vy+=cf.g;f.rot+=f.vr;if(f.x<22){f.x=22;f.vx=Math.abs(f.vx)}else if(f.x>W-22){f.x=W-22;f.vx=-Math.abs(f.vx)}if(!f.dead&&f.y>H+30&&f.vy>0){f.dead=true;if(!f.b){S.lives--;setLv3(S.lives)}}});S.F=S.F.filter(f=>!f.dead);
    S.H.forEach(h=>{h.x+=h.vx;h.y+=h.vy;h.vy+=cf.g*1.2;h.rot+=h.vr});S.H=S.H.filter(h=>h.y<H+60);
    S.P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.2;p.l--});S.P=S.P.filter(p=>p.l>0);
    if(S.flash>0)S.flash--;
@@ -964,7 +1006,7 @@ try{GS.g=JSON.parse(localStorage.getItem('pvMoto'))}catch(e){}
 GS.g=GS.g&&GS.g.u?GS.g:{cash:0,own:[1,0,0,0,0,0],sel:0,u:[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]],mi:0};
 while(GS.g.own.length<BK.length){GS.g.own.push(0);GS.g.u.push([0,0,0])}
 function Moto({lv,onEnd}){
- const li={easy:0,medium:1,hard:2}[lv],[ok,setOk]=useState(false),goR=useRef(null),begin=()=>{goR.current&&goR.current();setOk(true)},C=React.useContext(GC),root=useRef(),cv=useRef(),[tl,setTl]=useState({on:'ontouchstart' in window,inv:false}),tlr=useRef(tl);tlr.current=tl;const[sn,setSn]=useState(1),snr=useRef(1),nxR=useRef(null);snr.current=sn;
+ const li={easy:0,medium:1,hard:2}[lv],[ok,setOk]=useState(false),goR=useRef(null),begin=()=>{goR.current&&goR.current();setOk(true)},C=React.useContext(GC),root=useRef(),cv=useRef(),[tl,setTl]=useState({on:!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches),inv:false}),tlr=useRef(tl);tlr.current=tl;const[sn,setSn]=useState(1),snr=useRef(1),nxR=useRef(null),calR=useRef(null);snr.current=sn;
  const[vi,setVi]=useState(0),[fp,setFp]=useState(false),[,fr]=useState(0),fpR=useRef(false),gsR=useRef({});fpR.current=fp;GS.fr=()=>fr(n=>n+1);
  const g=GS.g,bs=BK[vi],own=g.own[vi],selB=g.sel===vi,uu=g.u[g.sel],mi0=mInfo(g.mi),sb=BK[g.sel];gsR.current={st:sb.st,c:sb.c,sp:sb.sp*(1+.03*uu[0]),hd:sb.hd*(1+.03*uu[1]),ac:sb.ac*(1+.04*uu[2])};
  const act=()=>GS.set(q=>{if(q.own[vi])q.sel=vi;else if(q.cash>=bs.p){q.cash-=bs.p;q.own[vi]=1;q.sel=vi}}),upg=i=>GS.set(q=>{const lv=q.u[q.sel][i],c=500*(lv+1);if(lv<5&&q.cash>=c){q.cash-=c;q.u[q.sel][i]++}});
@@ -972,7 +1014,7 @@ function Moto({lv,onEnd}){
  useEffect(()=>{
   const c=cv.current,x=c.getContext('2d'),L={easy:{cv:2,mx:.82,tr:14},medium:{cv:3.2,mx:.92,tr:20},hard:{cv:4.2,mx:1,tr:28}}[lv];
   const SL=200,RW=2000,CH=1000,CD=.839,D=110,N=1500,TL=N*SL,PZ=CH*CD,M0=12000,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
-  let MX=M0*L.mx,W=0,H=0,K=0,hy=0,dpr=1,go=false,bgI=null,rp=null,rg=null;
+  let MX=M0*L.mx,W=0,H=0,K=0,hy=0,dpr=1,go=false,bgI=null,rp=null,rg=null,endT=0;
   const sg=[],add=(n,f)=>{for(let i=0;i<n;i++)sg.push({c:f(i/n),sp:[]})},sm=t=>t*t*(3-2*t);
   add(40,()=>0);while(sg.length<N-80){const d=Math.random()<.5?-1:1,m=(.5+Math.random()*.8)*L.cv*d,e=20+Math.random()*25|0,h=25+Math.random()*50|0;add(e,t=>m*sm(t));add(h,()=>m);add(e,t=>m*(1-sm(t)));add(15+Math.random()*40|0,()=>0)}while(sg.length<N)add(1,()=>0);
   sg.forEach((s,i)=>{if(i%4===0){const d=Math.random()<.5?-1:1;s.sp.push({o:d*(1.5+Math.random()*2.6),t:0})}if(i%9===2)s.sp.push({o:(Math.random()<.5?-1:1)*(1.4+Math.random()*3),t:0});if(i%20===0)s.sp.push({o:-1.22,t:1},{o:1.22,t:1});if(i%150===75)s.sp.push({o:(i%300?-1:1)*2.3,t:2,v:i/150|0})});
@@ -1000,15 +1042,16 @@ function Moto({lv,onEnd}){
   const aSet=s=>{if(!og)return;if(!SFX.on){og.gain.value=0;return}osc.frequency.value=48+s*200;osc.o2.frequency.value=24+s*100;og.gain.value=.025+s*.03};
   const reqT=()=>{try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission&&!reqT.d){reqT.d=1;DeviceOrientationEvent.requestPermission().catch(()=>{})}}catch(e){}};
   const dori=e=>{const a=(screen.orientation&&screen.orientation.angle)||window.orientation||0;let v=(a===0||a===180)?e.gamma:e.beta;if(v==null)return;if(a===90)v=-v;if(a===180)v=-v;if(tneu==null)tneu=v;let d=v-tneu;if(d>180)d-=360;if(d<-180)d+=360;{const ad=Math.abs(d);tv=ad<1.2?0:Math.sign(d)*cl(Math.pow((ad-1.2)/21,1.2),0,1.2)}};
-  const kd=e=>{if(!go){begin();return}const k=e.key.toLowerCase();K_[k]=1;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();aInit()},ku=e=>{K_[e.key.toLowerCase()]=0};
-  const pd=e=>{if(e.target.closest&&e.target.closest('.gar'))return;if(!go){begin();return}aInit();reqT();const d=e.target.dataset&&e.target.dataset.st;if(d){S.bt[d]=1;return}P.add(e.pointerId);S.sp=Math.min(MX,S.sp+MX*.025)},pu=e=>{P.delete(e.pointerId);S.bt.L=S.bt.R=0},oc=()=>{tneu=null};
-  const r=root.current;r.addEventListener('pointerdown',pd);window.addEventListener('pointerup',pu);window.addEventListener('pointercancel',pu);window.addEventListener('keydown',kd);window.addEventListener('keyup',ku);window.addEventListener('deviceorientation',dori);window.addEventListener('orientationchange',oc);
+  const kd=e=>{if(C.isPaused&&C.isPaused())return;if(!go){begin();return}const k=e.key.toLowerCase();K_[k]=1;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();aInit()},ku=e=>{K_[e.key.toLowerCase()]=0};
+  const pd=e=>{if((C.isPaused&&C.isPaused())||(e.button&&e.button!==0))return;if(e.target.closest&&e.target.closest('.gar,.mtp'))return;if(!go){begin();return}aInit();reqT();const d=e.target.dataset&&e.target.dataset.st;if(d){S.bt[d]=1;return}P.add(e.pointerId);S.sp=Math.min(MX,S.sp+MX*.025)},pu=e=>{P.delete(e.pointerId);S.bt.L=S.bt.R=0},oc=()=>{tneu=null},bl=()=>{P.clear();S.bt.L=S.bt.R=0;Object.keys(K_).forEach(k=>K_[k]=0)};
+  calR.current=()=>{tneu=null};
+  const r=root.current;r.addEventListener('pointerdown',pd);window.addEventListener('pointerup',pu);window.addEventListener('pointercancel',pu);window.addEventListener('blur',bl);window.addEventListener('keydown',kd);window.addEventListener('keyup',ku);window.addEventListener('deviceorientation',dori);window.addEventListener('orientationchange',oc);
   const fit=()=>{W=r.clientWidth;H=r.clientHeight;dpr=Math.min(window.devicePixelRatio||1,2.5);while(W*H*dpr*dpr>9e6&&dpr>1)dpr-=.25;c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px';hy=H*.42;K=Math.min(W*.23,H*.3)};
   fit();const ro=new ResizeObserver(fit);ro.observe(r);
   const ld=(s,f)=>{const i=new Image();i.onload=()=>f(i);i.src=s};
   {const dq=document.createElement('canvas');dq.width=dq.height=128;const c2=dq.getContext('2d');c2.fillStyle='#6b5846';c2.fillRect(0,0,128,128);for(let i=0;i<1100;i++){const v=70+Math.random()*90|0;c2.fillStyle='rgba('+(v+28)+','+(v+10)+','+(v-12)+','+(.25+Math.random()*.4)+')';c2.fillRect(Math.random()*128,Math.random()*128,1+Math.random()*3,1+Math.random()*2)}rg=x.createPattern(dq,'repeat')}
-  goR.current=()=>{if(!go){go=true;last=performance.now();aInit()}};
-  const crash=()=>{S.lives--;S.inv=2.2;S.crash=.7;S.shake=1.6;S.flash=1;S.sp=MX*.2;S.sl=.5;S.ring=0;S.pf=[];for(let i=0;i<90;i++){const a=Math.random()*6.283,v=150+Math.random()*650;S.pf.push({x:W/2,y:H*.78,vx:Math.cos(a)*v,vy:Math.sin(a)*v-260,l:.7+Math.random()*.9,t:0,k:i%3,z:2+Math.random()*5})}pop('CRASH!','#ff4d4d');AU.hit();AU.aww();if(S.lives<=0&&!over){over=1;GS.set(q=>{q.cash+=Math.round(Math.max(1,S.sc)*1.5)+(S.cn||0)*5});setTimeout(()=>onEnd(Math.max(1,S.sc)),1300)}};
+  goR.current=()=>{if(!go){go=true;tneu=null;last=performance.now();aInit()}};
+  const crash=()=>{S.lives--;S.inv=2.2;S.crash=.7;S.shake=1.6;S.flash=1;S.sp=MX*.2;S.sl=.5;S.ring=0;S.pf=[];for(let i=0;i<90;i++){const a=Math.random()*6.283,v=150+Math.random()*650;S.pf.push({x:W/2,y:H*.78,vx:Math.cos(a)*v,vy:Math.sin(a)*v-260,l:.7+Math.random()*.9,t:0,k:i%3,z:2+Math.random()*5})}pop('CRASH!','#ff4d4d');AU.hit();AU.aww();if(S.lives<=0&&!over){over=1;GS.set(q=>{q.cash+=Math.round(Math.max(1,S.sc)*1.5)+(S.cn||0)*5});endT=setTimeout(()=>onEnd(Math.max(1,S.sc)),1300)}};
   const up=dt=>{
    if(S.sl>0){S.sl-=dt;dt*=.35}if(S.ring!=null)S.ring+=dt;if(S.pf){S.pf.forEach(p=>{p.t+=dt;p.vy+=900*dt;p.x+=p.vx*dt;p.y+=p.vy*dt});S.pf=S.pf.filter(p=>p.t<p.l)}
    const th=P.size>0||K_.arrowup||K_.w||K_[' '],br=K_.arrowdown||K_.s;MX=M0*L.mx*gsR.current.sp;S.br=br?1:0;nxR.current=()=>{S.gp=(Math.floor(S.gp/BLK)+1)*BLK};if(K_.n){K_.n=0;nxR.current()}
@@ -1169,9 +1212,9 @@ function Moto({lv,onEnd}){
    if(S.t<7){x.globalAlpha=Math.min(1,(7-S.t))*.9;x.fillStyle='rgba(5,8,26,.8)';const tw=Math.min(520*s,W*.94);rr(W/2-tw/2,H*.62,tw,40*s,10*s);x.fill();x.fillStyle='#fff';x.font=F(nar?12:15,700);x.fillText(nar?'HOLD = SPEED  ·  TILT / ARROWS = STEER':'HOLD / TAP / ↑ = SPEED   ·   ← → or TILT = STEER   ·   ↓ = BRAKE',W/2,H*.62+20*s);x.globalAlpha=1}
    S.pops.forEach((p,i)=>{x.globalAlpha=Math.min(1,p.a*1.5);x.fillStyle=p.col;x.font=F(30,900);x.fillText(p.t,W/2,H*.34-p.y-i*30*s);x.globalAlpha=1})};
   const tick=()=>{if(!go){last=performance.now();draw();return}const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;if(!over)up(dt);else{S.sp*=.97;S.pos=(S.pos+S.sp*dt)%TL}draw()};
-  const t=setInterval(tick,16),wd=()=>{if(og&&performance.now()-last>300)og.gain.value=0;rf=requestAnimationFrame(wd)};let rf=requestAnimationFrame(wd);tick();
-  return()=>{clearInterval(t);cancelAnimationFrame(rf);ro.disconnect();r.removeEventListener('pointerdown',pd);window.removeEventListener('pointerup',pu);window.removeEventListener('pointercancel',pu);window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku);window.removeEventListener('deviceorientation',dori);window.removeEventListener('orientationchange',oc);try{osc&&osc.stop();osc&&osc.o2.stop();ac&&ac.close()}catch(e){}}},[]);
- return html`<div class="mt" ref=${root}><canvas ref=${cv}></canvas>${!ok&&html`<div class="mti">${garage}<div class="mtt"><small>PINTUVERSE PRO · 7 LIVE WORLDS</small><b>MOTO RIDER PRO</b><span>TAP OR PRESS ANY KEY TO RIDE</span></div></div>`}<button class="mtb l" data-st="L" aria-label="Left">◀</button><button class="mtb r" data-st="R" aria-label="Right">▶</button><div class="mtp"><button onClick=${()=>setTl(v=>({...v,on:!v.on}))} class=${tl.on?'on':''}>TILT ${tl.on?'ON':'OFF'}</button><button onClick=${()=>setTl(v=>({...v,inv:!v.inv}))} class=${tl.inv?'on':''}>⇄ INVERT</button><button onClick=${()=>setSn(v=>(v+1)%3)} class=${sn===2?'on':''}>SENS ${['LOW','MID','HIGH'][sn]}</button><button onClick=${()=>nxR.current&&nxR.current()}>WORLD ▸</button><button onClick=${()=>setFp(v=>!v)}>CAM ${fp?'1ST':'3RD'}</button></div></div>`;
+  const t=setInterval(tick,16),wd=()=>{if(og&&(!SFX.on||(C.isPaused&&C.isPaused())||performance.now()-last>300))og.gain.value=0;rf=requestAnimationFrame(wd)};let rf=requestAnimationFrame(wd);tick();
+  return()=>{clearInterval(t);clearTimeout(endT);cancelAnimationFrame(rf);ro.disconnect();GS.fr=null;r.removeEventListener('pointerdown',pd);window.removeEventListener('pointerup',pu);window.removeEventListener('pointercancel',pu);window.removeEventListener('blur',bl);window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku);window.removeEventListener('deviceorientation',dori);window.removeEventListener('orientationchange',oc);try{osc&&osc.stop();osc&&osc.o2.stop();ac&&ac.close()}catch(e){}}},[]);
+ return html`<div class="mt" ref=${root}><canvas ref=${cv}></canvas>${!ok&&html`<div class="mti">${garage}<div class="mtt"><small>PINTUVERSE PRO · 7 LIVE WORLDS</small><b>MOTO RIDER PRO</b><span>TAP OR PRESS ANY KEY TO RIDE</span></div></div>`}<button class="mtb l" data-st="L" aria-label="Left">◀</button><button class="mtb r" data-st="R" aria-label="Right">▶</button><div class="mtp"><button onClick=${()=>setTl(v=>{const on=!v.on;if(on&&calR.current)calR.current();return{...v,on}})} class=${tl.on?'on':''}>TILT ${tl.on?'ON':'OFF'}</button><button onClick=${()=>setTl(v=>({...v,inv:!v.inv}))} class=${tl.inv?'on':''}>⇄ INVERT</button><button onClick=${()=>setSn(v=>(v+1)%3)} class=${sn===2?'on':''}>SENS ${['LOW','MID','HIGH'][sn]}</button><button onClick=${()=>nxR.current&&nxR.current()}>WORLD ▸</button><button onClick=${()=>setFp(v=>!v)}>CAM ${fp?'1ST':'3RD'}</button></div></div>`;
 }
 
 ART.moto=S0('s3','#ff7a3d','#1b0f3a',`<image href='data:image/jpeg;base64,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' x='0' y='0' width='200' height='110' preserveAspectRatio='xMidYMid slice'/>`);
@@ -1218,33 +1261,32 @@ const PVT=(()=>{const si=window.setInterval.bind(window),ci=window.clearInterval
 const SFX=(()=>{let ctx=null,on=true;try{on=localStorage.getItem('pv_snd')!=='0'}catch(e){}
  const C=()=>{try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume()}catch(e){}return ctx};
  const tone=(f,d,t='sine',v=.07,at=0)=>{if(!on)return;const c=C();if(!c)return;const o=c.createOscillator(),g=c.createGain(),T=c.currentTime+at;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,T);g.gain.exponentialRampToValueAtTime(.0001,T+d);o.connect(g);g.connect(c.destination);o.start(T);o.stop(T+d)};
- return{get on(){return on},set(v){on=v;try{localStorage.setItem('pv_snd',v?'1':'0')}catch(e){}},click(){tone(660,.07,'square',.04)},over(){tone(330,.18,'sawtooth');tone(247,.18,'sawtooth',.07,.18);tone(165,.35,'sawtooth',.07,.36)},win(){[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.08,i*.12))},dice(){for(let i=0;i<7;i++)tone(180+Math.random()*260,.05,'square',.05,i*.07)},move(){tone(540,.06,'triangle',.08)},kill(){tone(320,.12,'sawtooth',.1);tone(140,.3,'sawtooth',.1,.1)},eat(){tone(720,.07,'sine',.09);tone(1040,.09,'sine',.07,.06)}}})();
-const FS={on:false},WON={v:false};
-const enterFs=()=>{try{window.__fs().then(()=>{FS.on=true}).catch(()=>{})}catch(e){}};
-const exitFs=()=>{};
-const toggleFs=()=>{try{if(document.fullscreenElement){FS.on=false;document.exitFullscreen()}else{const p=document.documentElement.requestFullscreen({navigationUI:'hide'});p&&p.catch&&p.catch(()=>{})}}catch(e){}};
+ return{get on(){return on},set(v){on=v;try{localStorage.setItem('pv_snd',v?'1':'0')}catch(e){}if(!v&&typeof AU!=='undefined')AU.amb(false)},tone,click(){tone(660,.07,'square',.04)},over(){tone(330,.18,'sawtooth');tone(247,.18,'sawtooth',.07,.18);tone(165,.35,'sawtooth',.07,.36)},win(){[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.08,i*.12))},dice(){for(let i=0;i<7;i++)tone(180+Math.random()*260,.05,'square',.05,i*.07)},move(){tone(540,.06,'triangle',.08)},kill(){tone(320,.12,'sawtooth',.1);tone(140,.3,'sawtooth',.1,.1)},eat(){tone(720,.07,'sine',.09);tone(1040,.09,'sine',.07,.06)}}})();
+const WON={v:false};
+const toggleFs=()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen)?.call(document)}else{const d=document.documentElement,fn=d.requestFullscreen||d.webkitRequestFullscreen||d.msRequestFullscreen;const p=fn&&fn.call(d,{navigationUI:'hide'});p&&p.catch&&p.catch(()=>{})}}catch(e){}};
 const GC=React.createContext({});
-const HOW={moto:'Hold anywhere (or press Up) to speed up. Steer by tilting your phone, the arrow keys or the side buttons. The road indicator at the top shows the next curve. You have 3 lives: dodge the traffic, close calls give bonus points. The world changes as you ride: highway, village, neon city, desert, seaside bridge, ice and rainy forest. Wet, icy and sandy roads have less grip, so brake early before curves. Use the SENS button to tune steering sensitivity. You cannot leave the road: guard rails and barriers keep you in, and scraping them slows you down.',snake:'Steer with the arrow keys or the on-screen pad. Eat apples to grow and avoid walls and your own tail.',memory:'Flip two cards to find the matching cricketer. Every pair is a SIX! Chain matches for streak bonus. Clear the board to reveal the Man of the Match.',math:'Type the answer and press Enter. Solve as many sums as you can before time runs out.',mole:'Tap a mole the moment it pops up. Be fast before it hides!',ttt:'Tap a square to place your mark. Beat the CPU over 5 rounds.',guess:'Type a number. We tell you higher or lower. Fewer tries = more points.',car:'Steer with the left/right arrow keys or the buttons. Dodge the traffic.',bike:'Press Space, Up arrow, tap the screen or the Jump button to jump over rocks.',flappy:'Tap, click or press Space to flap. Fly through the gaps between the pipes.',simon:'Watch the color pattern, then repeat it in the same order.',stroop:'Does the word match its ink color? Answer Match or No match quickly.',breakout:'Move the paddle with mouse, touch or arrow keys. Break every brick.',aim:'Click the targets as fast as you can before they vanish.',g2048:'Swipe or use arrow keys to slide tiles. Merge equal numbers to grow.',wordle:'Guess the 5-letter word. Green = right spot, yellow = wrong spot, grey = not in word.',mines:'Tap to reveal. Use flag mode to mark mines. Numbers show neighbouring mines.',tetris:'Arrow keys move and rotate. Space drops fast. Clear full lines.',c4:'Tap a column to drop a disc. Connect four before the CPU does.',ludo:'Pick a mode and color, then tap ROLL DICE. Roll a 6 to open a token. Tap a glowing token to move it. Land on a rival to cut it and roll again. Stars and colored start squares are safe. Bring all 4 tokens to the center to win.',fruit:'Swipe your finger or mouse across fruits to slice them. Missing 3 fruits ends the game. Never touch a bomb!'};
+const HOW={moto:'Hold anywhere (or press Up) to speed up. Steer by tilting your phone, the arrow keys or the side buttons. The road indicator at the top shows the next curve. You have 3 lives: dodge the traffic, close calls give bonus points. The world changes as you ride: highway, village, neon city, desert, seaside bridge, ice and rainy forest. Wet, icy and sandy roads have less grip, so brake early before curves. Use the SENS button to tune steering sensitivity. You cannot leave the road: guard rails and barriers keep you in, and scraping them slows you down.',snake:'Steer with the arrow keys, WASD, swipe or the on-screen pad. Eat apples to grow and avoid walls (on Medium/Hard) and your own tail.',memory:'Flip two cards to find the matching cricketer. Every pair is a SIX! Chain matches for streak bonus. Clear the board to reveal the Man of the Match.',math:'Type the answer and press Enter (or Submit). Solve as many sums as you can before time runs out.',mole:'Tap a mole the moment it pops up. Be fast before it hides!',ttt:'Tap a square to place your mark. Beat the CPU over 5 rounds (or switch to 2 Players before your first move).',guess:'Type a number in range. We tell you higher or lower. Fewer tries = more points.',car:'Steer with the left/right arrow keys, A/D, tap left/right on the road, or use the buttons. Dodge the traffic.',bike:'Press Space, Up arrow, W, tap the screen or the Jump button to jump over rocks.',flappy:'Tap, click or press Space / Up arrow to flap. Fly through the gaps between the pipes.',simon:'Watch the color pattern, then repeat it in the same order.',stroop:'Does the word match its ink color? Tap Match / No match (or press Left / Right arrows) quickly.',breakout:'Move the paddle with mouse, touch or Left/Right arrow keys. Break every brick.',aim:'Click or tap the targets as fast as you can before they vanish.',g2048:'Swipe or use arrow keys / WASD to slide tiles. Merge equal numbers to grow.',wordle:'Guess the 5-letter word. Green = right spot, yellow = wrong spot, grey = not in word.',mines:'Tap to reveal. Right-click or turn on Flag mode to mark mines. Numbers show neighbouring mines.',tetris:'Arrow keys (or buttons) move and rotate. Space drops fast. Clear full lines.',c4:'Tap a column to drop a disc. Connect four before the CPU does.',ludo:'Pick a mode and color, then tap ROLL DICE (or press Space). Roll a 6 to open a token. Tap a glowing token to move it. Land on a rival to cut it and roll again. Stars and colored start squares are safe. Bring all 4 tokens to the center to win.',fruit:'Swipe your finger or mouse across fruits to slice them. Missing 3 fruits ends the game. Never touch a bomb!'};
 function Confetti(){const r=useRef();useEffect(()=>{const c=r.current,x=c.getContext('2d');const w=c.width=window.innerWidth,h=c.height=window.innerHeight,P=Array.from({length:150},()=>({x:Math.random()*w,y:-20-Math.random()*h*.6,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,s:6+Math.random()*8,c:`hsl(${Math.random()*360},90%,60%)`,a:Math.random()*6}));let f;const t0=performance.now();
  const run=t=>{x.clearRect(0,0,w,h);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=.15;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});if(t-t0<4500)f=requestAnimationFrame(run);else x.clearRect(0,0,w,h)};f=requestAnimationFrame(run);return()=>cancelAnimationFrame(f)},[]);return html`<canvas ref=${r} class="confetti"></canvas>`}
 const sfxClick=e=>{if(e.target.closest&&e.target.closest('button'))SFX.click()};
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 function GameShell({g,lv,chm,me,howOn,Play,onEnd,onExit,onRestart}){
- const[paused,setPaused]=useState(false),[how,setHow]=useState(howOn),[hl,setHl]=useState(3),[snd,setSnd]=useState(SFX.on),[score,setScore]=useState(null),[tl,setTl]=useState(null),[el,setEl]=useState(0),[k,setK]=useState(1);
- const stage=useRef(),inner=useRef(),cv=React.useMemo(()=>({sc:setScore,tm:setTl,name:me.dn||me.name||'Player'}),[]);
+ const[paused,setPaused]=useState(false),[how,setHow]=useState(howOn),[hl,setHl]=useState(howOn?3:0),[snd,setSnd]=useState(SFX.on),[score,setScore]=useState(null),[tl,setTl]=useState(null),[el,setEl]=useState(0),[k,setK]=useState(1);
+ const stage=useRef(),inner=useRef(),pausedRef=useRef(paused||how);pausedRef.current=paused||how;
+ const cv=React.useMemo(()=>({sc:setScore,tm:setTl,name:me.dn||me.name||'Player',isPaused:()=>pausedRef.current}),[]);
  useEffect(()=>{(paused||how)?PVT.pause():PVT.resume()},[paused,how]);
  useEffect(()=>()=>PVT.resume(),[]);
  useEffect(()=>{const t=setInterval(()=>setEl(x=>x+1),1000);return()=>clearInterval(t)},[]);
- useEffect(()=>{if(!how)return;const t=setTimeout(()=>{if(hl>1)setHl(hl-1);else setHow(false)},1000);return()=>clearTimeout(t)},[how,hl]);
+ useEffect(()=>{if(!how||hl<=0)return;const t=setTimeout(()=>{if(hl>1)setHl(hl-1);else{setHl(0);setHow(false)}},1000);return()=>clearTimeout(t)},[how,hl]);
  useEffect(()=>{const fit=()=>{const s=stage.current,i=inner.current;if(!s||!i)return;setK(Math.max(.4,Math.min(s.clientWidth/i.offsetWidth,s.clientHeight/i.offsetHeight,2.2)))};fit();const ro=new ResizeObserver(fit);ro.observe(stage.current);ro.observe(inner.current);return()=>ro.disconnect()},[]);
- useEffect(()=>{const key=e=>{if((e.key==='p'||e.key==='P')&&!/INPUT|TEXTAREA/.test(e.target.tagName))setPaused(p=>!p)};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[]);
+ useEffect(()=>{const key=e=>{if(e.key==='Escape'){if(how){setHl(0);setHow(false)}else setPaused(p=>!p);e.preventDefault()}else if((e.key==='p'||e.key==='P')&&!/INPUT|TEXTAREA/.test(e.target.tagName))setPaused(p=>!p)};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[how]);
  return html`<${GC.Provider} value=${cv}><div class=${'fs'+(g.id==='ludo'?' wood':'')+((g.id==='memory'||g.id==='moto')?' cricket':'')} onClickCapture=${sfxClick}>
   <div class="fsbar"><div class="fsname"><b>${g.name}</b><span>${LV[lv].l}${chm?' · Challenge':''}</span></div>
    <div class="fsstat"><span class="st">Score <b>${score??'–'}</b></span><span class="st">${tl!=null?'Time':'Elapsed'} <b>${tl!=null?tl+'s':fmt(el)}</b></span><span class="st"><i class="coin"></i> <b>${me.coins||0}</b></span></div>
-   <div class="fsbtn"><button aria-label="Pause" onClick=${()=>setPaused(true)}>⏸</button><button aria-label="Sound" onClick=${()=>{SFX.set(!snd);setSnd(!snd)}}>${snd?'🔊':'🔇'}</button><button aria-label="Restart" onClick=${onRestart}>↻</button><button class="fsx" aria-label="Exit" onClick=${onExit}>✕</button></div></div>
+   <div class="fsbtn"><button aria-label="How to Play" title="How to Play" onClick=${()=>{setHl(0);setHow(true)}}>?</button><button aria-label="Pause" title="Pause (P / Esc)" onClick=${()=>setPaused(true)}>⏸</button><button aria-label="Sound" title="Mute / Unmute" onClick=${()=>{SFX.set(!snd);setSnd(!snd)}}>${snd?'🔊':'🔇'}</button><button aria-label="Fullscreen" title="Fullscreen" onClick=${toggleFs}>⛶</button><button aria-label="Restart" title="Restart" onClick=${onRestart}>↻</button><button class="fsx" aria-label="Exit" title="Exit" onClick=${onExit}>✕</button></div></div>
   <div class="fsstage" ref=${stage}><div class=${'fsin'+((g.id==='memory'||g.id==='moto')?' full':'')} ref=${inner} style=${(g.id==='memory'||g.id==='moto')?{}:{transform:`translate(-50%,-50%) scale(${k})`}}><${Play} lv=${lv} onEnd=${onEnd}/></div></div>
-  ${how&&html`<div class="fsov"><div class="fsbox"><h2>How to Play</h2><p>${HOW[g.id]||'Follow the on-screen instructions.'}</p><div class="hbar"><i style=${{width:(hl/3*100)+'%'}}></i></div><button class="pri" onClick=${()=>setHow(false)}>Start now (${hl})</button></div></div>`}
-  ${paused&&html`<div class="fsov"><div class="fsbox"><h2>Paused</h2><div class="stack"><button class="pri" onClick=${()=>setPaused(false)}>Resume</button><button onClick=${onRestart}>Restart</button><button onClick=${onExit}>Exit</button></div></div></div>`}
+  ${how&&html`<div class="fsov"><div class="fsbox"><h2>How to Play</h2><p>${HOW[g.id]||'Follow the on-screen instructions.'}</p>${hl>0&&html`<div class="hbar"><i style=${{width:(hl/3*100)+'%'}}></i></div>`}<button class="pri" onClick=${()=>{setHl(0);setHow(false)}}>${hl>0?`Start now (${hl})`:'Got it — Resume'}</button></div></div>`}
+  ${paused&&html`<div class="fsov"><div class="fsbox"><h2>Paused</h2><div class="stack"><button class="pri" onClick=${()=>setPaused(false)}>Resume</button><button onClick=${()=>{setPaused(false);setHl(0);setHow(true)}}>How to Play</button><button onClick=${onRestart}>Restart</button><button onClick=${onExit}>Exit</button></div></div></div>`}
  </div><//>`}
 function Pick({g,duel,onStart,onClose}){return html`<div class="fs fsover" onClickCapture=${sfxClick}><button class="fsx abs" aria-label="Close" onClick=${onClose}>✕</button><div class="fsbox wide"><div class="art" style=${{marginBottom:12}} dangerouslySetInnerHTML=${{__html:ART[g.id]}}></div><h2>${g.name}</h2><div class="mute">Choose a level · harder level = bigger points multiplier</div>${duel&&duel.g===g.id&&html`<p><b>Duel:</b> beat ${duel.n}'s best of ${duel.t} pts for 50 bonus coins!</p>`}<div class="lv">${Object.entries(LV).map(([k,v])=>html`<button key=${k} onClick=${()=>onStart(k)}><b>${v.l}</b><span class="mute">Points ×${v.m}</span></button>`)}</div></div></div>`}
 function Over({res,me,onAgain,onLevel,onHome}){
@@ -1264,13 +1306,13 @@ function ProfileMini({me,dn,onOpen}){const L=lvlOf(me.xp??me.total??0);
 function App(){
  const[boot,setBoot]=useState(false),[shared,setShared]=useState(false),[uid,setUid]=useState('local'),[me,setMe]=useState(null),
   [authed,setAuthed]=useState(false),[view,setView]=useState('home'),[game,setGame]=useState(null),[lv,setLv]=useState(null),
-  [res,setRes]=useState(null),[run,setRun]=useState(0),[rows,setRows]=useState([]),[nm,setNm]=useState(''),[err,setErr]=useState(''),[mode,setMode]=useState('login'),[owner,setOwner]=useState(false),[toast,setToast]=useState(''),
-  [chm,setChm]=useState(false),[duel,setDuel]=useState(null),[sure,setSure]=useState(false),[dnIn,setDnIn]=useState(''),[base,setBase]=useState('home'),[delAsk,setDelAsk]=useState(false),[howOn,setHowOn]=useState(true),[hm,setHm]=useState(null),[dd,setDd]=useState(false),[ddPos,setDdPos]=useState({top:70,left:12,width:300}),[lgChk,setLgChk]=useState(false),[lgDone,setLgDone]=useState(false),[edName,setEdName]=useState(''),[edAv,setEdAv]=useState(0);
+  [res,setRes]=useState(null),[run,setRun]=useState(0),[rows,setRows]=useState([]),[nm,setNm]=useState(''),[err,setErr]=useState(''),[loginErr,setLoginErr]=useState(''),[mode,setMode]=useState('login'),[owner,setOwner]=useState(false),[toast,setToast]=useState(''),
+  [chm,setChm]=useState(false),[duel,setDuel]=useState(null),[sure,setSure]=useState(false),[dnIn,setDnIn]=useState(''),[base,setBase]=useState('home'),[delAsk,setDelAsk]=useState(false),[howOn,setHowOn]=useState(true),[hm,setHm]=useState(null),[dd,setDd]=useState(false),[ddPos,setDdPos]=useState({top:70,left:12,width:300}),[lgChk,setLgChk]=useState(false),[lgDone,setLgDone]=useState(false),[edName,setEdName]=useState(''),[edAv,setEdAv]=useState(0),
+  [gq,setGq]=useState(''),[gcat,setGcat]=useState('All');
  const dbR=useRef(null),G=useRef({});G.current={me,game,lv,uid,chm,duel};
  const isM=view==='pick'||view==='play'||view==='result',pv=isM?base:view;
  useEffect(()=>{window.scrollTo({top:0,behavior:'smooth'})},[pv]);
- useEffect(()=>{const o=isM||hm;document.body.style.overflow=o?'hidden':'';if(!o)return;const k=e=>{if(e.key==='Escape'){hm?setHm(null):closeGame()}};window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k)},[isM,base,hm]);
- useEffect(()=>{const f=()=>{if(!document.fullscreenElement&&FS.on){FS.on=false;setView(v=>v==='pick'||v==='play'||v==='result'?base:v)}};document.addEventListener('fullscreenchange',f);return()=>document.removeEventListener('fullscreenchange',f)},[base]);
+ useEffect(()=>{const o=isM||hm;document.body.style.overflow=o?'hidden':'';if(!o)return;const k=e=>{if(e.key==='Escape'){if(hm)setHm(null);else if(view!=='play')closeGame()}};window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k)},[isM,base,hm,view]);
  useEffect(()=>{if(!dd)return;const c=()=>setDd(false);document.addEventListener('click',c);return()=>document.removeEventListener('click',c)},[dd]);
 
  useEffect(()=>{let n=null;try{n=localStorage.getItem('pintuverse_user')}catch(e){}
@@ -1279,18 +1321,20 @@ function App(){
   setBoot(true)},[]);
  useEffect(()=>{if(!shared)setRows(me?[{...me,id:'local'}]:[])},[me,shared]);
  useEffect(()=>{if(toast){const t=setTimeout(()=>setToast(''),3500);return()=>clearTimeout(t)}},[toast]);
- useEffect(()=>{const f=()=>{try{window.__fs().catch(()=>{})}catch(e){}},ev=['click','pointerup','touchend'];ev.forEach(n=>window.addEventListener(n,f,true));return()=>{ev.forEach(n=>window.removeEventListener(n,f,true))}},[]);
- const pick=React.useCallback(id=>{enterFs();setGame(id);if(id==='ludo'){setDuel(null);setChm(false);start('medium',true)}else setView('pick')},[]);
+ const pick=React.useCallback(id=>{WON.v=false;setGame(id);if(id==='ludo'){setDuel(null);setChm(false);start('medium',true)}else setView('pick')},[]);
 
  const persist=async o=>{setMe(o);const {id,...data}=o;lsSet(data);try{dbR.current?await dbR.current.collection('scores').doc(uid).set(data):lsSet(data)}catch(e){setErr('Could not save score, please try again')}};
- const doLogin=(raw,kind)=>{console.log('Login clicked',raw,kind);
-  try{let n=(raw==null?'':String(raw)).trim().slice(0,24);if(kind==='guest')n='Guest_'+(1000+Math.random()*9000|0);if(!n)n='Guest';console.log('Login clicked',n);
+ const doLogin=(raw,kind)=>{
+  try{let n=(raw==null?'':String(raw)).trim().slice(0,24);
+   if(kind!=='guest'&&!n){setLoginErr('Please enter your name or choose Play as Guest.');return}
+   if(kind==='guest')n='Guest_'+(1000+Math.random()*9000|0);
+   setLoginErr('');
    LSK='pv_u_'+n.toLowerCase();try{localStorage.setItem('pintuverse_user',n)}catch(e){}
    let m=lsGet();if(!m){try{const l=JSON.parse(localStorage.getItem('pv_me')||'null');if(l&&(l.name||'').toLowerCase()===n.toLowerCase())m=l}catch(e){}}
    const o={...(m||{total:0,best:{},plays:0,coins:0,xp:0,dn:'',av:0,bn:0}),name:n};lsSet(o);
    setUid('local');setMe({...o,id:'local'});setErr('');setBase('home');setView('home');setAuthed(true);
-   setToast(kind==='create'?'Account Ban Gaya! Welcome '+n+'!':'Welcome, '+n+'!')}
-  catch(e){console.error(e);setMe({total:0,best:{},plays:0,coins:0,xp:0,dn:'',av:0,bn:0,name:'Guest',id:'local'});setAuthed(true);setView('home')}};
+   setToast(kind==='create'?'Account created! Welcome, '+n+'!':'Welcome, '+n+'!')}
+  catch(e){setMe({total:0,best:{},plays:0,coins:0,xp:0,dn:'',av:0,bn:0,name:'Guest',id:'local'});setAuthed(true);setView('home')}};
 
  const finish=async raw=>{const{me,game,lv,chm,duel}=G.current,pts=raw*LV[lv].m,td=today(),
   earn=Math.ceil(pts/10),xp0=me.xp??me.total??0,xp=xp0+pts,l0=lvlOf(xp0),l1=lvlOf(xp),bonus=l1>l0?25*l1:0,
@@ -1299,11 +1343,10 @@ function App(){
   setRes({raw,pts,game,lv,earn,bonus,chWin,duelWin,duel,lvUp:l1>l0?l1:0,newBest:pts>(me.best?.[game]||0)});setDuel(null);setView('result');await persist(o);
   try{const hd=dbR.current?.collection('history').doc(G.current.uid);if(hd){const p=(await hd.get()).data()?.p||[];await hd.set({name:me.name,p:[{game,lv,pts,ts:Date.now()},...p].slice(0,200)})}}catch(e){}};
  const claim=async()=>{const d=new Date(),k=d.toISOString().slice(0,10),y=new Date(d-864e5).toISOString().slice(0,10);if(me.lastClaim===k)return;const st=me.lastClaim===y?(me.streak||0)+1:1,amt=50+Math.min(st,7)*10;setToast('+'+amt+' coins daily bonus! Streak: '+st+' days');await persist({...me,coins:(me.coins||0)+amt,streak:st,lastClaim:k})};
- const start=(l,keep)=>{enterFs();setHowOn(!keep);setRun(x=>x+1);setLv(l);setRes(null);setView('play')};
+ const start=(l,keep)=>{WON.v=false;setHowOn(!keep);setRun(x=>x+1);setLv(l);setRes(null);setView('play')};
  const go=v=>{setView(v);if(v!=='pick'&&v!=='play'&&v!=='result'){setBase(v);setDuel(null);setChm(false)}};
- const beat=(u,gid)=>{enterFs();setDuel({n:u.name,g:gid,t:u.best[gid]});setChm(false);setGame(gid);setView('pick')};
- const closeGame=()=>{exitFs();setView(base)};
- const guest=()=>{try{const o={total:0,best:{},plays:0,coins:0,xp:0,dn:'',av:0,bn:0,id:uid,name:'Guest'+(100+Math.random()*900|0)};setMe(o);try{lsSet({...o})}catch(e){}setErr('');setAuthed(true);setView('home')}catch(e){setErr('Guest login failed: '+e.message)}};
+ const beat=(u,gid)=>{WON.v=false;setDuel({n:u.name,g:gid,t:u.best[gid]});setChm(false);setGame(gid);setView('pick')};
+ const closeGame=()=>{WON.v=false;setView(base)};
  const logout=()=>{try{localStorage.removeItem('pintuverse_user')}catch(e){}setAuthed(false);go('home');setNm(me?.name||'')};
  const delAcct=async()=>{try{const d=dbR.current;if(d){await d.collection('scores').doc(uid).delete();try{await d.collection('history').doc(uid).delete()}catch(e){}}}catch(e){setErr('Could not delete the account, please try again');return}
   try{localStorage.removeItem(LSK);localStorage.removeItem('pintuverse_user');localStorage.removeItem('pv_me')}catch(e){}
@@ -1312,12 +1355,12 @@ function App(){
  if(!boot)return html`<div class="center card">Loading PintuVerse…</div>`;
 
  if(!authed)return html`<div class="lgx"><div class="lgbox"><div class="logo" style=${{fontSize:38}}>PintuVerse<small>BY PINTU KUMAR · GAME HUB</small></div>
-  <p class="lgh">Apna Naam Likho</p>
-  <input class="lgin" type="text" value=${nm} onChange=${e=>setNm(e.target.value)} onKeyDown=${e=>{if(e.key==='Enter')doLogin(e.target.value,'login')}} placeholder="Apna Naam Likho" maxLength="24" autoComplete="off"/>
+  <p class="lgh">Enter Your Player Name</p>
+  <input class="lgin" type="text" value=${nm} onChange=${e=>{setNm(e.target.value);if(loginErr)setLoginErr('')}} onKeyDown=${e=>{if(e.key==='Enter')doLogin(e.target.value,'login')}} placeholder="Apna Naam Likho" maxLength="24" autoComplete="off"/>
+  ${loginErr&&html`<p style=${{color:'#ff6b9a',fontSize:13,margin:'4px 0 8px',fontWeight:600}}>${loginErr}</p>`}
   <button type="button" class="pri lgb" onClick=${()=>doLogin(nm,'login')}>Login</button>
   <button type="button" class="pri lgb alt" onClick=${()=>doLogin(nm,'create')}>Create Account</button>
-  <button type="button" class="lgb ghost" onClick=${()=>doLogin('','guest')}>Play as Guest</button>
-  <button type="button" class="lgb ghost" onClick=${()=>doLogin('','guest')}>Continue as Guest</button></div></div>`;
+  <button type="button" class="lgb ghost" onClick=${()=>doLogin('','guest')}>Play as Guest</button></div></div>`;
 
  const g=GAMES.find(x=>x.id===game),Play=game&&COMP[game],dg=dayGame(),done=me.ch?.d===today();
  const ChCard=()=>html`<div class="card"><div class="art" style=${{marginBottom:12,maxWidth:420}} dangerouslySetInnerHTML=${{__html:ART[dg.id]}}></div><h2>Today's Challenge</h2>
@@ -1337,6 +1380,9 @@ function App(){
  const best=Object.values(me.best||{});
  const ACH=[['First Game','Play your first game',(me.plays||0)>=1],['Getting Hooked','Play 10 games',(me.plays||0)>=10],['Explorer','Set a best score in 5 different games',Object.keys(me.best||{}).length>=5],['Century','Score 100+ points in one game',Math.max(0,...best)>=100],['Rich','Collect 500 coins',(me.coins||0)>=500],['Challenger','Win a Daily Challenge',(me.chWins||0)>=1],['On Fire','Reach a 3-day streak',(me.streak||0)>=3],['Pro Player','Reach Level 5',Lv>=5]];
  const nav=[['home','Home'],['games','Games'],['board','Leaderboard'],['profile','Profile']];
+ const cats=['All','Arcade','Puzzle','Brain','Board','Racing'];
+ const fGames=GAMES.filter(x=>(gcat==='All'||x.cat===gcat)&&(!gq.trim()||x.name.toLowerCase().includes(gq.trim().toLowerCase())||x.d.toLowerCase().includes(gq.trim().toLowerCase())));
+ const playedBest=GAMES.filter(x=>me.best?.[x.id]);
  return html`<div>
  <header><div style=${{display:'flex',alignItems:'center',gap:10,cursor:'pointer'}} onClick=${()=>go('home')}><img src=${IMG_LOGO} alt="" style=${{width:42,height:42,borderRadius:12}}/><div class="logo">PintuVerse<small>BY PINTU KUMAR</small></div></div>
   <nav>${nav.map(([k,l])=>html`<button key=${k} class=${pv===k?'on':''} onClick=${()=>go(k)}>${l}</button>`)}${owner&&html`<button class=${pv==='admin'?'on':''} onClick=${()=>go('admin')}>Admin</button>`}
@@ -1349,7 +1395,12 @@ function App(){
   <h2 class="sec">Viral Games</h2><div class="ggrid">${VIRAL.map(x=>html`<${GameCard} key=${x.id} x=${x} best=${me.best?.[x.id]} pl=${pc[x.id]} onPick=${pick}/>`)}</div>
   <h2 class="sec">Top Players</h2><${Podium} rows=${rows} uid=${uid}/><p class="center"><button onClick=${()=>go('board')}>Full leaderboard</button></p>
   <h2 class="sec" id="profile-sec">Your Profile</h2><${ProfileMini} me=${me} dn=${dn} onOpen=${()=>go('profile')}/>`}
- ${pv==='games'&&html`<h2 class="sec">All games</h2><div class="ggrid">${GAMES.map(x=>html`<${GameCard} key=${x.id} x=${x} best=${me.best?.[x.id]} pl=${pc[x.id]} onPick=${pick}/>`)}</div>`}
+ ${pv==='games'&&html`<h2 class="sec">All games (${fGames.length})</h2>
+  <div style=${{display:'flex',gap:10,flexWrap:'wrap',alignItems:'center',marginBottom:14}}>
+   <input value=${gq} onChange=${e=>setGq(e.target.value)} placeholder="Search games..." style=${{flex:'1 1 220px',maxWidth:320}}/>
+   <div class="tabs" style=${{marginBottom:0}}>${cats.map(c=>html`<button key=${c} class=${gcat===c?'on':''} onClick=${()=>setGcat(c)}>${c}</button>`)}</div>
+  </div>
+  ${fGames.length?html`<div class="ggrid">${fGames.map(x=>html`<${GameCard} key=${x.id} x=${x} best=${me.best?.[x.id]} pl=${pc[x.id]} onPick=${pick}/>`)}</div>`:html`<div class="card center mute">No games match "${gq}". <button style=${{marginLeft:8}} onClick=${()=>{setGq('');setGcat('All')}}>Reset filters</button></div>`}`}
  ${pv==='challenge'&&html`<${ChCard}/>`}
  ${view==='pick'&&g&&html`<${Pick} g=${g} duel=${duel} onStart=${k=>start(k)} onClose=${closeGame}/>`}
  ${view==='play'&&g&&html`<${GameShell} key=${run} g=${g} lv=${lv} chm=${chm} me=${me} howOn=${howOn} Play=${Play} onEnd=${finish} onExit=${closeGame} onRestart=${()=>start(lv,true)}/>`}
@@ -1360,7 +1411,7 @@ function App(){
   <div class="card" style=${{marginTop:12}}><h3>Display name</h3><div style=${{display:'flex',gap:8,flexWrap:'wrap'}}><input value=${dnIn} onChange=${e=>setDnIn(e.target.value)} placeholder=${dn} maxLength="24" style=${{flex:1,minWidth:160}}/><button class="pri" onClick=${()=>{persist({...me,dn:dnIn.trim()});setDnIn('');setToast('Display name saved')}}>Save</button></div><p class="mute" style=${{marginBottom:0}}>Your username stays <b>@${me.name}</b>. Display name is shown on your profile.</p></div>
   <div class="card" style=${{marginTop:12}}><h3>Choose avatar</h3><div class="tabs">${AV.map((a,i)=>html`<button key=${i} class=${'pk'+((me.av||0)===i?' on':'')} onClick=${()=>persist({...me,av:i})}>${i===0?html`<img src=${IMG_BOY} alt="" style=${{width:30,height:30,borderRadius:'50%',objectFit:'cover',verticalAlign:'middle'}}/>`:a}</button>`)}</div>
   <h3>Choose banner</h3><div class="tabs">${BN.map((b,i)=>html`<button key=${i} class="sw" style=${{background:b,borderColor:(me.bn||0)===i?'#fff':'transparent'}} onClick=${()=>persist({...me,bn:i})}></button>`)}</div></div>
-  <div class="card" style=${{marginTop:12}}><h3>Your best scores</h3><div class="tabs">${GAMES.filter(x=>me.best?.[x.id]).map(x=>html`<span key=${x.id} class="chip">${x.name}: <b>${me.best[x.id]}</b></span>`)||''}</div>
+  <div class="card" style=${{marginTop:12}}><h3>Your best scores</h3><div class="tabs">${playedBest.length?playedBest.map(x=>html`<span key=${x.id} class="chip">${x.name}: <b>${me.best[x.id]}</b></span>`):html`<span class="mute">No games played yet — jump into a game!</span>`}</div>
   <p class="mute">Clearing game history resets your best scores, plays, level progress and today's challenge. Your points, coins, avatar and banner are kept.</p>
   <button onClick=${()=>{if(sure){persist({...me,best:{},plays:0,xp:0,ch:null,chWins:0});setSure(false);setToast('Game history cleared')}else setSure(true)}}>${sure?'Sure? Tap again':'Clear game history'}</button></div>
   <div class="card" style=${{marginTop:12,borderColor:'#ef4444'}}><h3>Delete account</h3><p class="mute">Permanently deletes your account, scores, coins and game history. This cannot be undone.</p>${delAsk?html`<button style=${{background:'#ef4444',color:'#fff',border:0}} onClick=${delAcct}>Yes, delete my account</button> <button onClick=${()=>setDelAsk(false)}>Cancel</button>`:html`<button onClick=${()=>setDelAsk(true)}>Delete account</button>`}</div></div>`}
@@ -1386,15 +1437,5 @@ function App(){
 }
 ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
 </script>
-<style>#fsx{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;color:#fff;font-family:"Arial Narrow",Impact,system-ui,sans-serif;background:radial-gradient(circle at 50% 30%,#16306b,#02030c 70%)}
-#fsx h1{margin:0;font-size:clamp(34px,8vw,72px);letter-spacing:.08em;font-style:italic;background:linear-gradient(180deg,#fff,#ffd23f 60%,#ff8f1f);-webkit-background-clip:text;background-clip:text;color:transparent}
-#fsx small{letter-spacing:.3em;color:#ffd23f}#fsx p{max-width:420px;margin:0;opacity:.8;font-family:system-ui,sans-serif;font-size:14px}
-#fsx button{font:800 20px system-ui,sans-serif;letter-spacing:.18em;padding:16px 34px;border:0;border-radius:12px;color:#1a1200;background:linear-gradient(180deg,#ffe27a,#ffb800);box-shadow:0 0 34px rgba(255,210,63,.6);cursor:pointer}
-#fsx .sk{background:none;color:#fff;font-size:13px;letter-spacing:.1em;box-shadow:none;opacity:.7;padding:6px}#fsh{display:none;color:#ffb4b4!important}</style>
-<div id="fsx"><small>PINTUVERSE PRO</small><h1>CRICKET STARS</h1><button id="fsgo">ENTER FULL SCREEN</button><p id="fsh">Is preview me browser fullscreen block kar raha hai. File ko download karke Chrome/Edge me kholo. iPhone par Share, phir Add to Home Screen karo.</p><button class="sk" id="fssk">Continue without full screen</button></div>
-<script>window.__fs=()=>{const d=document.documentElement,fn=d.requestFullscreen||d.webkitRequestFullscreen||d.msRequestFullscreen;if(document.fullscreenElement||document.webkitFullscreenElement||!fn)return Promise.resolve();const go=a=>{const p=a?fn.call(d,{navigationUI:'hide'}):fn.call(d);return p&&p.then?p:Promise.resolve()};try{return go(1).catch(()=>go(0))}catch(e){try{return go(0)}catch(e2){return Promise.reject(e2)}}};
-(()=>{const s=document.getElementById('fsx'),isFs=()=>document.fullscreenElement||document.webkitFullscreenElement||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;if(isFs()){s.remove();return}
-document.getElementById('fssk').onclick=()=>s.remove();
-document.getElementById('fsgo').onclick=()=>{window.__fs().catch(()=>{}).then(()=>setTimeout(()=>{if(isFs())s.remove();else{document.getElementById('fsh').style.display='block'}},350))}})();</script>
 </body>
 </html>
